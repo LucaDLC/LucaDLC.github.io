@@ -313,7 +313,7 @@ var Site = (function () {
     var q = qById(sel), en = Site.lang() === 'en';
     var m = qMonths(q);
     qd.setAttribute('aria-labelledby', 'tab-' + q.id);
-    qd.innerHTML =
+    qd.innerHTML = '<span class="g-spacer" aria-hidden="true"></span>' +
       '<div class="head"><span class="badge' + (q.live ? ' live' : '') + '">' + (q.live ? (en ? 'Active' : 'Attiva') : (en ? 'Completed' : 'Completata')) + '</span>' +
       '</div>' +
       '<h3 class="dot">' + esc(L(q.name)) + '</h3>' +
@@ -341,7 +341,33 @@ var Site = (function () {
     qd.classList.remove('swap');
     if (anim && !Site.reduce) { void qd.offsetWidth; qd.classList.add('swap'); }
     startGraph($('canvas', qd), q.seed);
+    placeGraph();
   }
+
+  var deskMQ = window.matchMedia('(min-width: 901px)');
+  function placeGraph() {
+    var cv = $('canvas', qd);
+    qd.classList.remove('g-top');
+    if (!cv || !deskMQ.matches) return;
+    var Q = qd.getBoundingClientRect(), S = cv.offsetWidth, pad = 12, boxes = [];
+    $$('.badge, h3, .desc, .facts > div, .obj > li', qd).forEach(function (el) {
+      var rects;
+      if (el.matches('h3, .desc')) { var rg = document.createRange(); rg.selectNodeContents(el); rects = Array.prototype.slice.call(rg.getClientRects()); }
+      else rects = [el.getBoundingClientRect()];
+      rects.forEach(function (b) { if (b.width && b.height) boxes.push(b); });
+    });
+    function cost(x0, y0) {
+      var a = 0;
+      boxes.forEach(function (b) {
+        var w = Math.min(x0 + S + pad, b.right) - Math.max(x0 - pad, b.left);
+        var h = Math.min(y0 + S + pad, b.bottom) - Math.max(y0 - pad, b.top);
+        if (w > 0 && h > 0) a += w * h;
+      });
+      return a;
+    }
+    if (cost(Q.right - S, Q.bottom - S) > 0) qd.classList.add('g-top');
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeGraph);
 
   function startGraph(cv, seed) {
     if (life) cancelAnimationFrame(life.raf);

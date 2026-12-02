@@ -189,7 +189,12 @@ button{font:inherit; color:inherit;}
 .obj li.solo{align-items:center; text-align:center;}
 .obj li.solo .bv{font-weight:600; font-size:20px; line-height:1.2;}
 .obj li.off .bt, .obj li.off .bv{color:var(--muted);}
-.qd canvas{position:absolute; right:0; bottom:0; width:220px; height:220px; opacity:.9; pointer-events:none;}
+.qd canvas{position:absolute; right:0; bottom:0; width:160px; height:160px; opacity:.9; pointer-events:none;}
+.g-spacer{display:none;}
+@media (min-width:901px){
+  .qd.g-top canvas{top:0; bottom:auto;}
+  .qd.g-top .g-spacer{display:block; float:right; width:160px; height:160px; margin:-32px -32px 12px 12px;}
+}
 .qd.swap > *:not(canvas){animation:fadein .45s var(--ease-out) both;}
 .qd.swap > *:nth-child(2){animation-delay:40ms;} .qd.swap > *:nth-child(3){animation-delay:80ms;} .qd.swap > *:nth-child(4){animation-delay:120ms;}
 @keyframes fadein{from{opacity:0; transform:translateY(8px);}}
