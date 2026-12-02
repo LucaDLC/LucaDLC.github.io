@@ -374,6 +374,29 @@
   window.addEventListener('resize', resize);
   if (document.fonts && document.fonts.load) document.fonts.load('800 16px Doto').catch(function () {});
 
+  function glitchOn(el, at) {
+    var flips = 2 + ((Math.random() * 4) | 0), t0 = at - flips * 70;
+    el.classList.add('pw-x');
+    for (var k = 0; k < flips; k++) {
+      (function (k) {
+        setTimeout(function () { el.classList.toggle('pw-x', k % 2 !== 0); }, Math.max(0, t0 + k * (45 + Math.random() * 45)));
+      })(k);
+    }
+    setTimeout(function () { el.classList.remove('pw-x'); }, Math.max(0, at));
+  }
+  function boot() {
+    var bgEl = document.getElementById('bg'), fxEl = document.getElementById('fx');
+    root.classList.remove('boot');
+    if (reduce) return;
+    state = 'boot';
+    bgEl.classList.add('pw-x'); fxEl.classList.add('pw-x');
+    setTimeout(function () { bgEl.classList.remove('pw-x'); bgEl.classList.add('crt'); }, 150);
+    setTimeout(function () { bgEl.classList.remove('crt'); }, 1100);
+    glitchOn(fxEl, 700 + Math.random() * 400);
+    setTimeout(function () { if (state === 'boot') state = 'idle'; }, 1250);
+  }
+
   resize();
+  if (root.classList.contains('boot')) boot();
   requestAnimationFrame(frame);
 })();

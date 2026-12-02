@@ -16,6 +16,12 @@
     } catch (e) {}
     document.documentElement.setAttribute('data-theme', t);
     document.documentElement.setAttribute('lang', l);
+    try {
+      if (sessionStorage.getItem('ldc-intro-boot')) {
+        sessionStorage.removeItem('ldc-intro-boot');
+        document.documentElement.classList.add('boot');
+      }
+    } catch (e) {}
     if (l === 'en') document.title = 'Get in touch — Luca Del Conte';
     var m = document.querySelector('meta[name="theme-color"]');
     if (m && t === 'light') m.setAttribute('content', '#f2efe9');
@@ -24,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="get-in-touch.css?v=1" />
+<link rel="stylesheet" href="intro.css?v=2" />
 </head>
 <body>
 <h1 class="sr-only" id="title">Rimaniamo in contatto</h1>
@@ -32,6 +38,6 @@
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="orb" id="orb" role="button" tabindex="0" aria-describedby="title" aria-label="Tieni premuto per tornare alla home"></div>
 <div class="wipe" id="wipe" aria-hidden="true"></div>
-<script src="get-in-touch.js?v=3"></script>
+<script src="intro.js?v=4"></script>
 </body>
 </html>
