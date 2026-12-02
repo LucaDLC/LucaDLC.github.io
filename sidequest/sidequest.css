@@ -231,7 +231,8 @@ button{font:inherit; color:inherit;}
   .qlist{flex-direction:row; overflow-x:auto;}
   .qlist li{flex:1 0 13rem;}
   .gallery{grid-template-columns:repeat(3,minmax(0,1fr));}
-  .qd canvas{width:140px; height:140px; opacity:.5;}
+  .qd .head{min-height:96px; padding-right:112px; align-items:flex-start;}
+  .qd canvas{top:20px; right:16px; bottom:auto; width:96px; height:96px; opacity:1;}
 }
 @media (max-width:600px){
   .qd{padding:24px 20px;}

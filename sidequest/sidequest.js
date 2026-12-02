@@ -395,8 +395,39 @@ var Site = (function () {
       var m = str.match(/(\d+(?:\.\d+)?)/g) || [0, 0, 0];
       return [+m[0], +m[1], +m[2]];
     }
-    var st = { raf: 0, last: 0 };
+    var HOLD = 1000, REWIND = 450, CLEAR = 350, RING_STAY = 1000, RING_FADE = 450;
+    var egg = { state: 'idle', p: 0, t: 0 }, arcAlpha = 1, ringAlpha = 0;
+    var st = {
+      raf: 0, last: 0,
+      hit: function (x, y) {
+        var r = cv.getBoundingClientRect();
+        return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= r.width * 0.47;
+      },
+      press: function () {
+        if (egg.state !== 'idle' && egg.state !== 'rewinding') return false;
+        egg.state = 'holding';
+        return true;
+      },
+      release: function () { if (egg.state === 'holding') egg.state = 'rewinding'; }
+    };
     life = st;
+    function stepEgg(t, dt) {
+      if (egg.state === 'holding') {
+        egg.p = Math.min(1, egg.p + dt / HOLD); ringAlpha = 1;
+        if (egg.p >= 1) { egg.state = 'clearing'; egg.t = t; }
+      } else if (egg.state === 'rewinding') {
+        egg.p = Math.max(0, egg.p - dt / REWIND);
+        if (egg.p <= 0) egg.state = 'idle';
+      } else if (egg.state === 'clearing') {
+        arcAlpha = 1 - Math.min(1, (t - egg.t) / CLEAR);
+        if (t - egg.t >= CLEAR) { edges = []; arcAlpha = 1; egg.state = 'ring'; egg.t = t; }
+      } else if (egg.state === 'ring') {
+        if (t - egg.t >= RING_STAY) { egg.state = 'ringfade'; egg.t = t; }
+      } else if (egg.state === 'ringfade') {
+        ringAlpha = 1 - Math.min(1, (t - egg.t) / RING_FADE);
+        if (ringAlpha <= 0) { egg.state = 'idle'; egg.p = 0; nextSpawn = t; }
+      }
+    }
     var now0 = performance.now();
     for (var e0 = 0; e0 < EDGES; e0++) spawn(now0, true);
     function draw(t) {
@@ -416,7 +447,7 @@ var Site = (function () {
         for (var j = 0; j <= steps; j++) {
           var v = slerp(A, B, ed.th, u0 + (u1 - u0) * j / steps), q = project(v[0], v[1], v[2]);
           if (prev) {
-            c.globalAlpha = 0.22 + 0.48 * ((prev.depth + q.depth) / 2 + 1) / 2;
+            c.globalAlpha = (0.22 + 0.48 * ((prev.depth + q.depth) / 2 + 1) / 2) * arcAlpha;
             c.beginPath(); c.moveTo(prev.sx, prev.sy); c.lineTo(q.sx, q.sy); c.stroke();
           }
           prev = q;
@@ -434,6 +465,10 @@ var Site = (function () {
       c.lineWidth = 0.75; c.setLineDash([3, 3]); c.lineDashOffset = -t * 0.012;
       c.strokeStyle = ink; c.globalAlpha = 0.6;
       c.beginPath(); c.arc(cx, cy, w * 0.46, 0, Math.PI * 2); c.stroke();
+      if (egg.p > 0 && ringAlpha > 0) {
+        c.strokeStyle = accent; c.globalAlpha = ringAlpha; c.lineWidth = 1;
+        c.beginPath(); c.arc(cx, cy, w * 0.46, -Math.PI / 2, -Math.PI / 2 + egg.p * Math.PI * 2); c.stroke();
+      }
       c.restore();
       c.globalAlpha = 1;
     }
@@ -446,14 +481,28 @@ var Site = (function () {
         if (t >= nd.nextFlip) { nd.target = nd.nextFlip === 0 ? nd.target : 1 - nd.target; nd.nextFlip = t + 700 + Math.random() * 1600; }
         nd.lit += (nd.target - nd.lit) * Math.min(1, dt / 300);
       });
+      stepEgg(t, dt);
       edges = edges.filter(function (ed) { return t - ed.t0 < GROW + ed.life + FADE; });
-      if (edges.length < EDGES && t >= nextSpawn) { spawn(t, false); nextSpawn = t + 60 + Math.random() * 200; }
+      var quiet = egg.state === 'clearing' || egg.state === 'ring' || egg.state === 'ringfade';
+      if (!quiet && edges.length < EDGES && t >= nextSpawn) { spawn(t, false); nextSpawn = t + 60 + Math.random() * 200; }
       draw(t);
       st.raf = requestAnimationFrame(loop);
     }
     draw(now0);
     if (!Site.reduce) st.raf = requestAnimationFrame(loop);
   }
+
+  var eggMQ = window.matchMedia('(pointer: fine) and (min-width: 901px)');
+  qd.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !eggMQ.matches || Site.reduce || !life) return;
+    if (!life.hit(e.clientX, e.clientY) || !life.press()) return;
+    e.preventDefault();
+    qd.setPointerCapture(e.pointerId);
+  });
+  function letGo() { if (life) life.release(); }
+  qd.addEventListener('pointerup', letGo);
+  qd.addEventListener('pointercancel', letGo);
+  qd.addEventListener('lostpointercapture', letGo);
 
   var gal = $('#gallery'), flash = $('#flash');
   function dither(cv, k) {
