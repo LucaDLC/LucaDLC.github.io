@@ -195,20 +195,46 @@
       root.style.scrollBehavior = sb;
     }, 1200);
     setTimeout(function () {
-      shells.forEach(function (el) { glitch(el, true, false, rnd(80, 260)); });
-      setTimeout(function () { window.dispatchEvent(new Event('ldc:poweron')); }, 250);
-      parts.forEach(function (el) {
-        glitch(el, true, false, rnd(380, 1250), function (e) {
-          if (!e.classList.contains('photo')) return;
-          e.classList.add('crt');
-          setTimeout(function () { e.classList.remove('crt'); }, 1500);
-        });
-      });
+      try { sessionStorage.setItem('ldc-intro-boot', '1'); } catch (e) {}
+      powerOffParts = parts; powerOffShells = shells;
+      window.location.href = '/intro/';
     }, 1750);
+  });
+  var powerOffParts = null, powerOffShells = null;
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || !powerOffParts) return;
+    var parts = powerOffParts, shells = powerOffShells;
+    powerOffParts = powerOffShells = null;
+    shells.forEach(function (el) { glitch(el, true, false, rnd(80, 260)); });
+    setTimeout(function () { window.dispatchEvent(new Event('ldc:poweron')); }, 250);
+    parts.forEach(function (el) { glitch(el, true, false, rnd(380, 1250)); });
     setTimeout(function () {
       all('.pw-x, .flick').forEach(function (el) { el.classList.remove('pw-x', 'flick'); });
       root.classList.remove('pw-busy');
       cycling = false;
-    }, 3400);
+    }, 1650);
   });
+  if (root.classList.contains('boot')) {
+    cycling = true;
+    var bootParts = all(PARTS), bootShells = all(SHELLS), bootGlobe = document.getElementById('monoGraph');
+    bootParts.concat(bootShells).forEach(function (el) { el.classList.add('pw-x'); });
+    if (bootGlobe) bootGlobe.classList.add('pw-x');
+    root.classList.add('pw-busy');
+    root.classList.remove('boot');
+    bootShells.forEach(function (el) { glitch(el, true, false, rnd(60, 220)); });
+    if (bootGlobe) glitch(bootGlobe, true, false, rnd(150, 420));
+    setTimeout(function () { window.dispatchEvent(new Event('ldc:poweron')); }, 200);
+    bootParts.forEach(function (el) {
+      glitch(el, true, false, rnd(300, 1200), function (e) {
+        if (!e.classList.contains('photo')) return;
+        e.classList.add('crt');
+        setTimeout(function () { e.classList.remove('crt'); }, 1500);
+      });
+    });
+    setTimeout(function () {
+      all('.pw-x, .flick').forEach(function (el) { el.classList.remove('pw-x', 'flick'); });
+      root.classList.remove('pw-busy');
+      cycling = false;
+    }, 1700);
+  }
 })();

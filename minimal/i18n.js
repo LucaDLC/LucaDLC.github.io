@@ -55,6 +55,9 @@
     cta_mail: 'Get in touch',
     cta_cv: 'Download CV',
     globe_cta: 'GET IN TOUCH',
+    ps_label: 'Power saving',
+    ps_full: 'Full version',
+    ps_note: 'Animations at 4 frames per second, to save energy.',
     live: 'Available'
   };
 
