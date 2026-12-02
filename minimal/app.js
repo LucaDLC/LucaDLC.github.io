@@ -1,20 +1,25 @@
 (function () {
   'use strict';
 
+  var revealItems = [], io = null;
+  function arm() {
+    revealItems.forEach(function (el) { el.classList.remove('show'); io.observe(el); });
+  }
   function init() {
     var items = Array.prototype.slice.call(document.querySelectorAll('.rv'));
     if (!items.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    revealItems = items;
     items.forEach(function (el) { el.classList.add('pre'); });
 
-    var io = new IntersectionObserver(function (entries) {
+    io = new IntersectionObserver(function (entries) {
       var batch = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
       batch.forEach(function (el, i) {
         io.unobserve(el);
         setTimeout(function () { el.classList.add('show'); }, i * 75);
       });
     }, { rootMargin: '0px' });
-    items.forEach(function (el) { io.observe(el); });
+    arm();
 
     window.addEventListener('beforeprint', function () { items.forEach(function (el) { el.classList.add('show'); }); });
   }
@@ -54,5 +59,42 @@
   if (themeMeta && root.getAttribute('data-theme') === 'light') themeMeta.setAttribute('content', '#f2efe9');
   window.addEventListener('ldc:themetoggle', function () {
     setTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
+  });
+  var themeBtn = document.getElementById('themeBtn');
+  if (themeBtn) themeBtn.addEventListener('click', function () { window.dispatchEvent(new Event('ldc:themetoggle')); });
+
+  var dock = document.getElementById('dock'), globe = document.getElementById('monoGraph');
+  function setDock(open) {
+    if (!dock) return;
+    dock.classList.toggle('open', open);
+    Array.prototype.forEach.call(dock.querySelectorAll('a'), function (a) { a.tabIndex = open ? 0 : -1; });
+  }
+  window.addEventListener('ldc:globetap', function () { if (dock) setDock(!dock.classList.contains('open')); });
+  document.addEventListener('pointerdown', function (e) {
+    if (dock && dock.classList.contains('open') && !dock.contains(e.target) && !(globe && globe.contains(e.target))) setDock(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDock(false); });
+
+  var cycling = false;
+  window.addEventListener('ldc:powercycle', function () {
+    if (cycling) return;
+    cycling = true;
+    setDock(false);
+    root.classList.remove('pw-on');
+    root.classList.add('pw-off');
+    setTimeout(function () {
+      window.dispatchEvent(new Event('ldc:poweroff'));
+      var sb = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = sb;
+    }, 450);
+    setTimeout(function () {
+      root.classList.remove('pw-off');
+      root.classList.add('pw-on');
+      window.dispatchEvent(new Event('ldc:poweron'));
+      if (io) arm();
+    }, 1300);
+    setTimeout(function () { root.classList.remove('pw-on'); cycling = false; }, 2900);
   });
 })();

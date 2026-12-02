@@ -160,7 +160,10 @@
     var e = egg;
     if (e.state === 'holding') {
       e.p = Math.min(1, e.p + dt / HOLD); ringAlpha = 1;
-      if (e.p >= 1) { e.state = 'clearing'; e.t = t; window.dispatchEvent(new Event('ldc:themetoggle')); }
+      if (e.p >= 1) {
+        e.state = 'clearing'; e.t = t;
+        if (phoneMQ.matches) window.dispatchEvent(new Event('ldc:powercycle'));
+      }
     } else if (e.state === 'rewinding') {
       e.p = Math.max(0, e.p - dt / REWIND);
       if (e.p <= 0) e.state = 'idle';
@@ -207,17 +210,34 @@
   window.addEventListener('ldc:anim', start);
 
   var eggMQ = window.matchMedia('(pointer: fine) and (min-width: 901px)');
+  var phoneMQ = window.matchMedia('(max-width: 900px)');
+  host.addEventListener('contextmenu', function (e) { if (phoneMQ.matches) e.preventDefault(); });
+  var GRACE = 1000, pressing = false, graceTimer = 0;
+  function startHold() {
+    if (animOn() && (egg.state === 'idle' || egg.state === 'rewinding')) egg.state = 'holding';
+  }
   host.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || !eggMQ.matches || !animOn()) return;
-    if (egg.state !== 'idle' && egg.state !== 'rewinding') return;
+    var desk = eggMQ.matches && e.pointerType === 'mouse', phone = phoneMQ.matches;
+    if ((!desk && !phone) || e.button !== 0) return;
     e.preventDefault();
     host.setPointerCapture(e.pointerId);
-    egg.state = 'holding';
+    if (!phone) return startHold();
+    pressing = true;
+    clearTimeout(graceTimer);
+    graceTimer = setTimeout(function () {
+      if (!pressing) return;
+      pressing = false;
+      startHold();
+    }, GRACE);
   });
   function letGo() { if (egg.state === 'holding') egg.state = 'rewinding'; }
-  host.addEventListener('pointerup', letGo);
-  host.addEventListener('pointercancel', letGo);
-  host.addEventListener('lostpointercapture', letGo);
+  function cancel() { pressing = false; clearTimeout(graceTimer); letGo(); }
+  host.addEventListener('pointerup', function () {
+    if (pressing) { pressing = false; clearTimeout(graceTimer); window.dispatchEvent(new Event('ldc:globetap')); }
+    letGo();
+  });
+  host.addEventListener('pointercancel', cancel);
+  host.addEventListener('lostpointercapture', cancel);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

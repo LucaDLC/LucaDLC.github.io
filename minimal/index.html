@@ -115,8 +115,46 @@ a{color:inherit; text-decoration:none;}
 @media (min-width:901px){
   .main{position:relative;}
   .mono-mark{position:absolute; top:28px; right:var(--gutter); width:clamp(120px,12vw,200px); height:clamp(120px,12vw,200px);}
+  .topbar .theme-btn{margin-right:auto;}
 }
 .mg-canvas{position:absolute; inset:0; width:100%; height:100%;}
+.theme-btn{border:0; background:none; width:40px; height:40px; padding:0; cursor:pointer; position:relative; flex:none; color:var(--ink); -webkit-tap-highlight-color:transparent;
+  transition:background-color .2s ease;}
+.theme-btn .ti{position:absolute; left:9px; top:9px; width:22px; height:22px; shape-rendering:crispEdges; fill:currentColor;
+  transition:opacity 1.2s ease;}
+.theme-btn .sun{color:var(--accent);}
+:root[data-theme="dark"] .theme-btn .sun{opacity:0;}
+:root:not([data-theme="dark"]) .theme-btn .moon{opacity:0;}
+@media (prefers-reduced-motion: reduce){ .theme-btn .ti{transition:none;} }
+
+.pw-off .aside, .pw-off .main > :not(.topbar), .pw-off .topbar > :not(.mono-mark){animation:pw-off .42s steps(1,end) forwards;}
+@keyframes pw-off{0%{opacity:1;} 15%{opacity:.25;} 30%{opacity:1;} 45%{opacity:.08;} 60%{opacity:.7;} 75%,100%{opacity:0;}}
+.pw-on .aside, .pw-on .main > :not(.topbar), .pw-on .topbar > :not(.mono-mark){animation:pw-on .7s steps(1,end) both;}
+@keyframes pw-on{0%{opacity:0;} 20%{opacity:.6;} 30%{opacity:.1;} 45%{opacity:1;} 55%{opacity:.35;} 70%,100%{opacity:1;}}
+.pw-on .photo img{animation:crt-on .9s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes crt-on{
+  0%{clip-path:inset(50% 50% 50% 50%); filter:brightness(4) saturate(0);}
+  18%{clip-path:inset(49.6% 0 49.6% 0); filter:brightness(5) saturate(0);}
+  45%{clip-path:inset(8% 0 8% 0); filter:brightness(2.2) contrast(1.4) saturate(.4);}
+  60%{clip-path:inset(0); filter:brightness(1.5) contrast(1.2);}
+  100%{clip-path:inset(0); filter:none;}
+}
+.pw-on .photo::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); animation:scan-out 1.4s ease-in forwards;}
+@keyframes scan-out{0%,55%{opacity:1;} 100%{opacity:0;}}
+.mg-arc, .dock{display:none;}
+@media (max-width:900px){
+  .mg-arc{display:block; position:absolute; left:50%; top:50%; width:100px; height:100px; transform:translate(-50%,-50%); overflow:visible; touch-action:none;}
+  .mg-arc text{font:700 8px var(--font-dot); letter-spacing:.06em; fill:var(--ink); opacity:.8;}
+  .dock{display:block; position:fixed; z-index:49; left:0; right:0; bottom:calc(14px + env(safe-area-inset-bottom)); height:52px; pointer-events:none;}
+  .dock .btn{position:absolute; top:50%; flex:none; padding:12px 16px; font-size:15px; opacity:0; visibility:hidden;
+    transition:opacity .22s ease, transform .35s var(--ease-out), visibility 0s .35s;}
+  .dock .btn.quiet{background:var(--panel);}
+  .dock .d-mail{right:calc(50% + 46px); transform:translate(28px,-50%) scale(.85);}
+  .dock .d-cv{left:calc(50% + 46px); transform:translate(-28px,-50%) scale(.85);}
+  .dock.open .btn{opacity:1; visibility:visible; pointer-events:auto; transform:translate(0,-50%);
+    transition:opacity .22s ease, transform .35s var(--ease-out), visibility 0s;}
+}
 .lang{display:flex; align-items:center; gap:2px; font:600 14px/1 var(--font-text); color:var(--muted);}
 .lang button{font:inherit; color:inherit; background:none; border:0; padding:10px 6px; cursor:pointer;
   text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.45em; text-decoration-color:transparent;
@@ -227,8 +265,10 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
   .intro{order:2; padding-top:36px;}
   .motto{order:4;}
   .main > .sec, .main > .foot{order:5;}
-  .mono-mark{width:60px; height:60px;}
-  .foot{margin-inline:var(--gutter); padding-inline:0; margin-bottom:32px;}
+  .mono-mark{position:fixed; z-index:50; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); width:52px; height:52px;
+    transform:translateX(-50%); touch-action:none; -webkit-touch-callout:none;}
+  .theme-btn{order:-1; margin-left:-9px;}
+  .foot{margin-inline:var(--gutter); padding-inline:0; margin-bottom:96px;}
   .sec{margin-top:88px;}
 }
 @media (max-width:600px){
@@ -267,7 +307,7 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
 
   <main class="main">
     <header class="topbar">
-      <div class="mono-mark" id="monoGraph" role="img" aria-label="Knowledge graph"></div>
+      <div class="mono-mark" id="monoGraph" role="img" aria-label="Knowledge graph"><svg class="mg-arc" viewBox="0 0 100 100" aria-hidden="true"><path id="mgArc" d="M 20.56 67 A 34 34 0 1 1 79.44 67" fill="none"/><text><textPath href="#mgArc" startOffset="50%" text-anchor="middle" data-k="globe_cta">RIMANIAMO IN CONTATTO</textPath></text></svg></div>
       <div class="lang" role="group" aria-label="Lingua / Language">
         <button type="button" data-set-lang="it" aria-pressed="true" lang="it">IT</button>
         <span aria-hidden="true">/</span>
@@ -276,6 +316,7 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
       <button class="lang-bit" id="langBit" type="button" data-lang="it" aria-label="Lingua: italiano. Passa all’inglese">
         <span class="lb-cur">IT</span><span class="lb-track" aria-hidden="true"><i></i><i></i></span>
       </button>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Tema chiaro / scuro"><svg class="ti sun" viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/></svg><svg class="ti moon" viewBox="0 0 9 9" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/></svg></button>
     </header>
 
     <section class="intro">
@@ -432,12 +473,16 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
         <a class="tl" href="/Curriculum.pdf" download="Curriculum_Luca_Del_Conte.pdf">CV (PDF)</a>
       </nav>
     </footer>
+    <div class="dock" id="dock">
+      <a class="btn primary d-mail" href="mailto:workspace.delconteluca@gmail.com" tabindex="-1">Email <span class="ar">↗</span></a>
+      <a class="btn quiet d-cv" href="/Curriculum.pdf" download="Curriculum_Luca_Del_Conte.pdf" tabindex="-1">CV <span class="ar">↓</span></a>
+    </div>
   </main>
 </div>
 
-<script src="dotfield.js?v=48"></script>
-<script src="nodesphere.js?v=48"></script>
-<script src="app.js?v=48"></script>
-<script src="i18n.js?v=51"></script>
+<script src="dotfield.js?v=49"></script>
+<script src="nodesphere.js?v=50"></script>
+<script src="app.js?v=50"></script>
+<script src="i18n.js?v=52"></script>
 </body>
 </html>
