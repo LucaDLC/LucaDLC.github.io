@@ -12,6 +12,12 @@
     var t = 'dark';
     try { if (localStorage.getItem('ldc-theme') === 'light') t = 'light'; } catch (e) {}
     document.documentElement.setAttribute('data-theme', t);
+    try {
+      if (sessionStorage.getItem('ldc-fromwhite')) {
+        sessionStorage.removeItem('ldc-fromwhite');
+        document.documentElement.classList.add('from-white');
+      }
+    } catch (e) {}
   })();
 </script>
 
@@ -278,6 +284,9 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
 .subnav a{transition:none;}
 .subnav a:hover:not([aria-current]), .subnav a:focus-visible:not([aria-current]){color:var(--ink); text-decoration-color:var(--accent); animation:tl-blink 1s steps(1,end) infinite;}
 @media (prefers-reduced-motion: reduce){ .subnav a:hover, .subnav a:focus-visible{animation:none;} }
+html.from-white body::after{content:""; position:fixed; inset:0; z-index:2147483647; background:#fff; pointer-events:none; animation:from-white 1.3s cubic-bezier(.4,0,.2,1) .1s both;}
+@keyframes from-white{from{opacity:1;} to{opacity:0; visibility:hidden;}}
+@media (prefers-reduced-motion: reduce){ html.from-white body::after{animation-duration:.4s;} }
 </style>
 </head>
 <body>

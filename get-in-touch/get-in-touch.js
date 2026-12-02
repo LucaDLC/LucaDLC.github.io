@@ -1,0 +1,379 @@
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var en = root.getAttribute('lang') === 'en';
+  var PHRASE = en ? 'GET IN TOUCH' : 'RIMANIAMO IN CONTATTO';
+  var orb = document.getElementById('orb'), wipe = document.getElementById('wipe');
+  document.getElementById('title').textContent = en ? 'Get in touch' : 'Rimaniamo in contatto';
+  orb.setAttribute('aria-label', en ? 'Hold to go back to the home page' : 'Tieni premuto per tornare alla home');
+
+  function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
+  function rgb(str) {
+    str = (str || '').trim();
+    if (str.charAt(0) === '#') {
+      var h = str.slice(1);
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      var n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    var m = str.match(/(\d+(?:\.\d+)?)/g) || [0, 0, 0];
+    return [+m[0], +m[1], +m[2]];
+  }
+  function mix(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  var INK = rgb(css('--ink')), ACC = rgb(css('--accent')), HOT = rgb(css('--hot'));
+  var FONT = css('--font-dot') || 'monospace';
+
+  var bg = document.getElementById('bg'), bx = bg.getContext('2d');
+  var fx = document.getElementById('fx'), c = fx.getContext('2d');
+  var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, S = 0, R = 0, ringR = 0, textR = 0, fs = 12, k = 1;
+
+  var CELL = 8, GAP = 2, STEP = CELL + GAP, cols = 0, rows = 0, gx = 0, gy = 0, cells = [];
+  function cellPos(i) { return { x: gx + (i % cols) * STEP, y: gy + Math.floor(i / cols) * STEP }; }
+  function roll(i) {
+    var p = cellPos(i);
+    var d = Math.hypot(p.x + CELL / 2 - cx, p.y + CELL / 2 - cy);
+    var q = Math.max(0, Math.min(1, (d - textR * 1.05) / (textR * 1.05)));
+    q = q * q * (3 - 2 * q);
+    if (!q || Math.random() > 0.45 * q) return { k: 0, a: 0 };
+    return Math.random() < 0.16 ? { k: 2, a: (0.5 + Math.random() * 0.4) * q } : { k: 1, a: (0.05 + Math.random() * 0.17) * q };
+  }
+  function paintCell(i) {
+    var p = cellPos(i), v = cells[i];
+    bx.clearRect(p.x - 1, p.y - 1, CELL + 2, CELL + 2);
+    if (!v.k) return;
+    bx.fillStyle = rgba(v.k === 2 ? HOT : INK, v.a);
+    bx.fillRect(p.x, p.y, CELL, CELL);
+  }
+  function buildBg() {
+    cols = Math.ceil(W / STEP) + 1; rows = Math.ceil(H / STEP) + 1;
+    gx = Math.round((W - (cols * STEP - GAP)) / 2); gy = Math.round((H - (rows * STEP - GAP)) / 2);
+    bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bx.clearRect(0, 0, W, H);
+    cells = [];
+    for (var i = 0; i < cols * rows; i++) { cells.push(roll(i)); paintCell(i); }
+  }
+
+  var N = 24, EDGES = 28, GROW = 450, FADE = 550, MIN_ARC = 0.35, MAX_ARC = 1.7;
+  var nodes = [], edges = [], nextSpawn = 0, ang = 0, tilt = 0.42;
+  (function () {
+    var off = 2 / N, inc = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < N; i++) {
+      var y = i * off - 1 + off / 2, rr = Math.sqrt(Math.max(0, 1 - y * y)), phi = i * inc;
+      var acc = Math.random() < 0.45, l0 = acc && Math.random() < 0.5 ? 1 : 0;
+      nodes.push({ x: Math.cos(phi) * rr, y: y, z: Math.sin(phi) * rr, acc: acc, lit: l0, target: l0, nextFlip: 0 });
+    }
+  })();
+  function linked(a, b) {
+    return edges.some(function (e) { return (e.a === a && e.b === b) || (e.a === b && e.b === a); });
+  }
+  function spawnEdge(t, mature) {
+    for (var tries = 0; tries < 12; tries++) {
+      var a = (Math.random() * N) | 0, b = (Math.random() * N) | 0;
+      if (a === b || linked(a, b)) continue;
+      var A = nodes[a], B = nodes[b];
+      var th = Math.acos(Math.max(-1, Math.min(1, A.x * B.x + A.y * B.y + A.z * B.z)));
+      if (th < MIN_ARC || th > MAX_ARC) continue;
+      var lf = 2500 + Math.random() * 4500;
+      edges.push({ a: a, b: b, th: th, life: lf, t0: mature ? t - GROW - Math.random() * lf * 0.9 : t });
+      return;
+    }
+  }
+  function slerp(A, B, th, u) {
+    var sn = Math.sin(th), wa = Math.sin((1 - u) * th) / sn, wb = Math.sin(u * th) / sn;
+    return [A.x * wa + B.x * wb, A.y * wa + B.y * wb, A.z * wa + B.z * wb];
+  }
+  function ease(x) { return x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3); }
+  var t0 = performance.now();
+  for (var e0 = 0; e0 < EDGES; e0++) spawnEdge(t0, true);
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    [bg, fx].forEach(function (cv) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
+    cx = W / 2; cy = H / 2;
+    S = Math.min(620, Math.min(W, H) * 0.8);
+    R = S * 0.32; ringR = S * 0.4; textR = S * 0.455;
+    fs = Math.max(11, Math.min(20, S * 0.034));
+    k = Math.max(1, Math.sqrt(S / 70));
+    var hit = (textR + fs) * 2;
+    orb.style.width = orb.style.height = hit + 'px';
+    orb.style.left = (cx - hit / 2) + 'px'; orb.style.top = (cy - hit / 2) + 'px';
+    buildBg();
+  }
+
+  var HOLD = 1600, REWIND = 700, BURST = 1100;
+  var state = 'idle', p = 0, burstT = 0, parts = [], spawnAcc = 0, twinkleAt = 0, last = 0;
+
+  function grabPixel() {
+    for (var tries = 0; tries < 30; tries++) {
+      var a = Math.random() * Math.PI * 2, d = textR * (1.4 + Math.random() * 1.3);
+      var x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+      var col = Math.floor((x - gx) / STEP), row = Math.floor((y - gy) / STEP);
+      if (col < 0 || row < 0 || col >= cols || row >= rows) continue;
+      var i = row * cols + col;
+      if (!cells[i].k) continue;
+      var pos = cellPos(i), from = cells[i].k === 2 ? HOT : INK, a0 = Math.max(0.35, cells[i].a);
+      cells[i] = { k: 0, a: 0 }; paintCell(i);
+      return { x: pos.x + CELL / 2, y: pos.y + CELL / 2, v: 0, s: CELL, from: from, a: a0, age: 0 };
+    }
+    var aa = Math.random() * Math.PI * 2, dd = textR * (1.1 + Math.random() * 0.6);
+    return { x: cx + Math.cos(aa) * dd, y: cy + Math.sin(aa) * dd, v: 0, s: CELL * 0.6, from: INK, a: 0.4, age: 0 };
+  }
+
+  function step(t, dt) {
+    if (state === 'holding') {
+      p = Math.min(1, p + dt / HOLD);
+      if (p >= 1) burst(t);
+    } else if (state === 'rewinding') {
+      p = Math.max(0, p - dt / REWIND);
+      if (p <= 0) state = 'idle';
+    }
+    var spin = reduce ? 0 : 0.0006 * (1 + 4 * p * p);
+    ang += dt * spin;
+    nodes.forEach(function (nd) {
+      if (!nd.acc) return;
+      if (t >= nd.nextFlip) { nd.target = nd.nextFlip === 0 ? nd.target : 1 - nd.target; nd.nextFlip = t + 700 + Math.random() * 1600; }
+      nd.lit += (nd.target - nd.lit) * Math.min(1, dt / 300);
+    });
+    edges = edges.filter(function (ed) { return t - ed.t0 < GROW + ed.life + FADE; });
+    var quiet = state === 'burst' || state === 'wipe';
+    if (!quiet && edges.length < EDGES && t >= nextSpawn) { spawnEdge(t, false); nextSpawn = t + 60 + Math.random() * 200; }
+
+    if (state === 'holding' && !reduce) {
+      spawnAcc += dt * (0.015 + 0.14 * p);
+      while (spawnAcc >= 1) { spawnAcc -= 1; parts.push(grabPixel()); }
+    }
+    parts = parts.filter(function (q) {
+      var dx = cx - q.x, dy = cy - q.y, d = Math.hypot(dx, dy);
+      q.age += dt;
+      q.v += dt * 0.0009 * (1 + 2 * p);
+      var mv = Math.min(d, q.v * dt);
+      q.x += dx / d * mv; q.y += dy / d * mv;
+      return d > R * 0.1;
+    });
+
+    if (!reduce && t >= twinkleAt && cells.length) {
+      twinkleAt = t + 70;
+      for (var n = 0; n < 18; n++) { var i = (Math.random() * cells.length) | 0; cells[i] = roll(i); paintCell(i); }
+    }
+  }
+
+  var rays = [], shards = [];
+  function burst(t) {
+    state = 'burst'; burstT = t; p = 1;
+    if (reduce) return leave();
+    rays = [];
+    for (var i = 0; i < 28; i++) {
+      rays.push({ a: (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.18, len: 0.55 + Math.random() * 0.6, w: 1.5 + Math.random() * 5 });
+    }
+    shards = [];
+    for (var j = 0; j < 140; j++) {
+      var a = Math.random() * Math.PI * 2, sp = 0.25 + Math.random() * 1.1, r0 = Math.random() * R * 0.4;
+      shards.push({ x: cx + Math.cos(a) * r0, y: cy + Math.sin(a) * r0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: CELL * (0.5 + Math.random() * 0.9) });
+    }
+  }
+  function leave() {
+    if (state === 'wipe') return;
+    state = 'wipe';
+    wipe.classList.add('go');
+    var gone = false;
+    function go() {
+      if (gone) return; gone = true;
+      try { sessionStorage.setItem('ldc-fromwhite', '1'); } catch (e) {}
+      window.location.href = '/';
+    }
+    wipe.addEventListener('transitionend', go, { once: true });
+    setTimeout(go, reduce ? 0 : 900);
+  }
+
+  function project(x0, y0, z0) {
+    var ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), st = Math.sin(tilt);
+    var x = x0 * ca + z0 * sa, z = -x0 * sa + z0 * ca;
+    return { sx: cx + x * R, sy: cy + (y0 * ct - z * st) * R, depth: y0 * st + z * ct };
+  }
+
+  function draw(t) {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+    var u = state === 'burst' || state === 'wipe' ? Math.min(1, (t - burstT) / BURST) : 0;
+    var charge = state === 'burst' || state === 'wipe' ? Math.max(0, 1 - u * 4) : p;
+
+    if (charge > 0 && !reduce) {
+      var pulse = 0.5 + 0.5 * Math.sin(t * (0.006 + 0.03 * charge));
+      var gr = R * (0.25 + 0.95 * charge) * (0.9 + 0.1 * pulse);
+      var g = c.createRadialGradient(cx, cy, 0, cx, cy, gr);
+      g.addColorStop(0, rgba(ACC, Math.min(1, 0.25 + 0.6 * charge)));
+      g.addColorStop(0.45, rgba(ACC, 0.18 * charge + 0.12 * charge * pulse));
+      g.addColorStop(1, rgba(ACC, 0));
+      c.fillStyle = g;
+      c.beginPath(); c.arc(cx, cy, gr, 0, Math.PI * 2); c.fill();
+    }
+
+    var edgeCol = rgba(mix(INK, ACC, charge * 0.8), 1);
+    c.strokeStyle = edgeCol; c.lineWidth = 0.8 * k; c.lineCap = 'butt';
+    edges.forEach(function (ed) {
+      var age = t - ed.t0, u1 = ease(age / GROW), u0 = ease((age - GROW - ed.life) / FADE);
+      if (u1 <= u0) return;
+      var A = nodes[ed.a], B = nodes[ed.b], steps = Math.max(4, Math.ceil(ed.th / 0.1 * (u1 - u0))), prev = null;
+      for (var j = 0; j <= steps; j++) {
+        var v = slerp(A, B, ed.th, u0 + (u1 - u0) * j / steps), q = project(v[0], v[1], v[2]);
+        if (prev) {
+          c.globalAlpha = 0.22 + 0.48 * ((prev.depth + q.depth) / 2 + 1) / 2;
+          c.beginPath(); c.moveTo(prev.sx, prev.sy); c.lineTo(q.sx, q.sy); c.stroke();
+        }
+        prev = q;
+      }
+    });
+    nodes.map(function (n) { var q = project(n.x, n.y, n.z); q.n = n; return q; })
+      .sort(function (a, b) { return a.depth - b.depth; })
+      .forEach(function (q) {
+        var f = (q.depth + 1) / 2, lit = Math.max(q.n.acc ? q.n.lit : 0, charge);
+        c.fillStyle = rgba(mix(INK, ACC, lit), 1);
+        c.globalAlpha = 0.55 + 0.45 * f;
+        c.beginPath(); c.arc(q.sx, q.sy, (1 + 2 * f + lit * 0.8 + charge * 0.8) * k, 0, 7); c.fill();
+      });
+    c.globalAlpha = 1;
+
+    parts.forEach(function (q) {
+      var d = Math.hypot(cx - q.x, cy - q.y), s = q.s * Math.max(0.25, Math.min(1, d / (textR * 1.3)));
+      var col = mix(q.from, ACC, Math.min(1, q.age / 220));
+      c.fillStyle = rgba(col, Math.min(1, q.a + q.age / 300));
+      c.fillRect(q.x - s / 2, q.y - s / 2, s, s);
+    });
+
+    c.save();
+    c.lineWidth = 1.5; c.setLineDash([4, 4]); c.lineDashOffset = reduce ? 0 : -t * 0.02;
+    c.strokeStyle = rgba(INK, 0.6);
+    c.beginPath(); c.arc(cx, cy, ringR, 0, Math.PI * 2); c.stroke();
+    if (charge > 0) {
+      c.setLineDash([]); c.lineWidth = 2.5; c.strokeStyle = rgba(ACC, 1);
+      c.beginPath(); c.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + (state === 'burst' || state === 'wipe' ? 1 : p) * Math.PI * 2); c.globalAlpha = state === 'burst' || state === 'wipe' ? charge : 1; c.stroke();
+    }
+    c.restore();
+
+    drawText(t, charge);
+    if (u > 0) drawBurst(u);
+  }
+
+  function drawText(t, charge) {
+    var unit = PHRASE + '  ·  ';
+    c.save();
+    c.font = '800 ' + fs + 'px ' + FONT;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    var widths = unit.split('').map(function (ch) { return c.measureText(ch).width; });
+    var uw = widths.reduce(function (a, b) { return a + b; }, 0);
+    var C = 2 * Math.PI * textR, n = Math.max(1, Math.round(C / uw)), scale = C / (n * uw);
+    var a = reduce ? -Math.PI / 2 : -Math.PI / 2 - t * 0.00009;
+    c.fillStyle = rgba(mix(INK, ACC, charge), 0.9);
+    for (var r = 0; r < n; r++) {
+      for (var i = 0; i < unit.length; i++) {
+        var adv = widths[i] * scale / textR;
+        a += adv / 2;
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.translate(cx + Math.cos(a) * textR, cy + Math.sin(a) * textR);
+        c.rotate(a + Math.PI / 2);
+        c.fillText(unit[i], 0, 0);
+        a += adv / 2;
+      }
+    }
+    c.restore();
+  }
+
+  function drawBurst(u) {
+    if (u > 0.12 && edges.length) {
+      edges = [];
+      nodes.forEach(function (nd) { nd.lit = 0; nd.target = 0; });
+      parts = [];
+    }
+    var diag = Math.hypot(W, H) / 2, fade = 1 - u;
+    c.save();
+    c.fillStyle = rgba(ACC, 0.2 * fade * fade);
+    c.fillRect(0, 0, W, H);
+
+    var reach = ease(Math.min(1, u / 0.35));
+    c.lineCap = 'round';
+    rays.forEach(function (r) {
+      var L = diag * r.len * reach, x1 = cx + Math.cos(r.a) * L, y1 = cy + Math.sin(r.a) * L;
+      var g = c.createLinearGradient(cx, cy, x1, y1);
+      g.addColorStop(0, rgba(ACC, 0.95 * fade));
+      g.addColorStop(0.6, rgba(ACC, 0.5 * fade));
+      g.addColorStop(1, rgba(ACC, 0));
+      c.strokeStyle = g; c.lineWidth = r.w * (0.4 + 0.6 * fade);
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(x1, y1); c.stroke();
+    });
+
+    [[1, 9, 1], [0.6, 3, 0.7]].forEach(function (wv) {
+      var uu = Math.min(1, u / wv[0]), a = (1 - uu) * wv[2];
+      if (a <= 0) return;
+      c.strokeStyle = rgba(ACC, a);
+      c.lineWidth = Math.max(0.5, wv[1] * (1 - uu));
+      c.beginPath(); c.arc(cx, cy, R * 0.3 + ease(uu) * diag * 1.1, 0, Math.PI * 2); c.stroke();
+    });
+
+    var dt = 16, drag = Math.pow(0.985, dt / 16);
+    shards.forEach(function (s) {
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= drag; s.vy *= drag;
+      var sz = s.s * (0.4 + 0.6 * fade);
+      c.fillStyle = rgba(ACC, Math.min(1, 1.3 * fade));
+      c.fillRect(s.x - sz / 2, s.y - sz / 2, sz, sz);
+    });
+
+    var core = Math.max(0, 1 - u / 0.3);
+    if (core > 0) {
+      var cr = R * (0.3 + 0.9 * ease(Math.min(1, u / 0.3)));
+      var cg = c.createRadialGradient(cx, cy, 0, cx, cy, cr);
+      cg.addColorStop(0, 'rgba(255,255,255,' + core + ')');
+      cg.addColorStop(0.35, rgba(ACC, 0.9 * core));
+      cg.addColorStop(1, rgba(ACC, 0));
+      c.fillStyle = cg;
+      c.beginPath(); c.arc(cx, cy, cr, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+    if (u > 0.55 && state === 'burst') leave();
+  }
+
+  function frame(t) {
+    var dt = last ? Math.min(50, t - last) : 0;
+    last = t;
+    step(t, dt);
+    draw(t);
+    requestAnimationFrame(frame);
+  }
+
+  function press() {
+    if (state !== 'idle' && state !== 'rewinding') return false;
+    state = 'holding';
+    return true;
+  }
+  function release() { if (state === 'holding') state = 'rewinding'; }
+
+  orb.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || !press()) return;
+    e.preventDefault();
+    orb.setPointerCapture(e.pointerId);
+  });
+  orb.addEventListener('pointerup', release);
+  orb.addEventListener('pointercancel', release);
+  orb.addEventListener('lostpointercapture', release);
+  orb.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  orb.addEventListener('keydown', function (e) {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); }
+  });
+  orb.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') release(); });
+
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    wipe.classList.remove('go');
+    state = 'idle'; p = 0; parts = [];
+  });
+  window.addEventListener('resize', resize);
+  if (document.fonts && document.fonts.load) document.fonts.load('800 16px Doto').catch(function () {});
+
+  resize();
+  requestAnimationFrame(frame);
+})();

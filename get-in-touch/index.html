@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Rimaniamo in contatto — Luca Del Conte</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#131211" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<script>
+  (function () {
+    var t = 'dark', l = 'it';
+    try {
+      if (localStorage.getItem('ldc-theme') === 'light') t = 'light';
+      if (localStorage.getItem('ldc-lang') === 'en') l = 'en';
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('lang', l);
+    if (l === 'en') document.title = 'Get in touch — Luca Del Conte';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m && t === 'light') m.setAttribute('content', '#f2efe9');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="get-in-touch.css?v=1" />
+</head>
+<body>
+<h1 class="sr-only" id="title">Rimaniamo in contatto</h1>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="orb" id="orb" role="button" tabindex="0" aria-describedby="title" aria-label="Tieni premuto per tornare alla home"></div>
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+<script src="get-in-touch.js?v=3"></script>
+</body>
+</html>
