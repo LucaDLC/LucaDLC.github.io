@@ -340,54 +340,118 @@ var Site = (function () {
       '<canvas aria-hidden="true"></canvas>';
     qd.classList.remove('swap');
     if (anim && !Site.reduce) { void qd.offsetWidth; qd.classList.add('swap'); }
-    startLife($('canvas', qd), q.seed);
+    startGraph($('canvas', qd), q.seed);
   }
 
-  function startLife(cv, seed) {
+  function startGraph(cv, seed) {
     if (life) cancelAnimationFrame(life.raf);
-    var N = 22, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
     var w = cv.clientWidth || 220;
     cv.width = w * dpr; cv.height = w * dpr;
     var c = cv.getContext('2d'), s = seed >>> 0;
     function rnd() { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
-    var g = [], age = [];
-    for (var i = 0; i < N * N; i++) { g.push(rnd() < 0.32 ? 1 : 0); age.push(0); }
-    var st = { raf: 0, last: 0, gen: 0 };
-    life = st;
-    function stepLife() {
-      var n = g.slice();
-      for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
-        var k = 0;
-        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
-          if (dx || dy) k += g[((y + dy + N) % N) * N + ((x + dx + N) % N)];
-        }
-        var i2 = y * N + x;
-        n[i2] = (g[i2] && (k === 2 || k === 3)) || (!g[i2] && k === 3) ? 1 : 0;
-        age[i2] = n[i2] ? age[i2] + 1 : 0;
-      }
-      g = n;
-      st.gen++;
-      if (st.gen % 60 === 0 || g.indexOf(1) < 0) for (var j = 0; j < N * N; j++) if (rnd() < 0.08) g[j] = 1;
+    var N = 18, EDGES = 20, GROW = 450, FADE = 550, MIN_ARC = 0.35, MAX_ARC = 1.7;
+    var cx = w / 2, cy = w / 2, R = w * 0.38, k = Math.max(1, Math.sqrt(w / 56));
+    var tilt = 0.3 + rnd() * 0.3, ang = rnd() * Math.PI * 2;
+    var nodes = [], off = 2 / N, inc = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < N; i++) {
+      var y = i * off - 1 + off / 2, rr = Math.sqrt(Math.max(0, 1 - y * y)), phi = i * inc;
+      var acc = rnd() < 0.45, l0 = acc && rnd() < 0.5 ? 1 : 0;
+      nodes.push({ x: Math.cos(phi) * rr, y: y, z: Math.sin(phi) * rr, acc: acc, lit: l0, target: l0, nextFlip: 0 });
     }
-    function draw() {
-      var ink = cssv('--ink'), acc = cssv('--accent'), cs = w / N;
+    var edges = [], nextSpawn = 0;
+    function linked(a, b) {
+      return edges.some(function (e) { return (e.a === a && e.b === b) || (e.a === b && e.b === a); });
+    }
+    function spawn(t, mature) {
+      for (var tries = 0; tries < 12; tries++) {
+        var a = (rnd() * N) | 0, b = (rnd() * N) | 0;
+        if (a === b || linked(a, b)) continue;
+        var A = nodes[a], B = nodes[b];
+        var th = Math.acos(Math.max(-1, Math.min(1, A.x * B.x + A.y * B.y + A.z * B.z)));
+        if (th < MIN_ARC || th > MAX_ARC) continue;
+        var lf = 2500 + rnd() * 4500;
+        edges.push({ a: a, b: b, th: th, life: lf, t0: mature ? t - GROW - rnd() * lf * 0.9 : t });
+        return;
+      }
+    }
+    function slerp(A, B, th, u) {
+      var sn = Math.sin(th), wa = Math.sin((1 - u) * th) / sn, wb = Math.sin(u * th) / sn;
+      return [A.x * wa + B.x * wb, A.y * wa + B.y * wb, A.z * wa + B.z * wb];
+    }
+    function ease(x) { return x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3); }
+    function mix(a, b, t) {
+      var pa = parseRGB(a), pb = parseRGB(b);
+      return 'rgb(' + pa.map(function (v, j) { return Math.round(v + (pb[j] - v) * t); }).join(',') + ')';
+    }
+    function parseRGB(str) {
+      str = (str || '').trim();
+      if (str.charAt(0) === '#') {
+        var h = str.slice(1);
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        var n = parseInt(h, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      var m = str.match(/(\d+(?:\.\d+)?)/g) || [0, 0, 0];
+      return [+m[0], +m[1], +m[2]];
+    }
+    var st = { raf: 0, last: 0 };
+    life = st;
+    var now0 = performance.now();
+    for (var e0 = 0; e0 < EDGES; e0++) spawn(now0, true);
+    function draw(t) {
+      var ink = cssv('--ink'), accent = cssv('--accent');
+      var ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), stl = Math.sin(tilt);
+      function project(x0, y0, z0) {
+        var x = x0 * ca + z0 * sa, z = -x0 * sa + z0 * ca;
+        return { sx: cx + x * R, sy: cy + (y0 * ct - z * stl) * R, depth: y0 * stl + z * ct };
+      }
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, w);
-      for (var i = 0; i < N * N; i++) {
-        if (!g[i]) continue;
-        var x = i % N, y = Math.floor(i / N);
-        var fade = (x + y) / (2 * N);
-        c.globalAlpha = 0.08 + fade * 0.5;
-        c.fillStyle = age[i] < 2 ? acc : ink;
-        c.fillRect(x * cs + 1, y * cs + 1, cs - 2, cs - 2);
-      }
+      c.strokeStyle = ink; c.lineWidth = 0.8 * k; c.lineCap = 'butt';
+      edges.forEach(function (ed) {
+        var age = t - ed.t0, u1 = ease(age / GROW), u0 = ease((age - GROW - ed.life) / FADE);
+        if (u1 <= u0) return;
+        var A = nodes[ed.a], B = nodes[ed.b], steps = Math.max(4, Math.ceil(ed.th / 0.1 * (u1 - u0))), prev = null;
+        for (var j = 0; j <= steps; j++) {
+          var v = slerp(A, B, ed.th, u0 + (u1 - u0) * j / steps), q = project(v[0], v[1], v[2]);
+          if (prev) {
+            c.globalAlpha = 0.22 + 0.48 * ((prev.depth + q.depth) / 2 + 1) / 2;
+            c.beginPath(); c.moveTo(prev.sx, prev.sy); c.lineTo(q.sx, q.sy); c.stroke();
+          }
+          prev = q;
+        }
+      });
+      nodes.map(function (n) { var p = project(n.x, n.y, n.z); p.n = n; return p; })
+        .sort(function (a, b) { return a.depth - b.depth; })
+        .forEach(function (p) {
+          var f = (p.depth + 1) / 2;
+          c.fillStyle = p.n.acc ? mix(ink, accent, p.n.lit) : ink;
+          c.globalAlpha = 0.55 + 0.45 * f;
+          c.beginPath(); c.arc(p.sx, p.sy, (1 + 2 * f + (p.n.acc ? p.n.lit * 0.8 : 0)) * k, 0, 7); c.fill();
+        });
+      c.save();
+      c.lineWidth = 0.75; c.setLineDash([3, 3]); c.lineDashOffset = -t * 0.012;
+      c.strokeStyle = ink; c.globalAlpha = 0.6;
+      c.beginPath(); c.arc(cx, cy, w * 0.46, 0, Math.PI * 2); c.stroke();
+      c.restore();
       c.globalAlpha = 1;
     }
     function loop(t) {
-      if (t - st.last > 160) { st.last = t; stepLife(); draw(); }
+      var dt = st.last ? t - st.last : 0;
+      st.last = t;
+      ang += dt * 0.0006;
+      nodes.forEach(function (nd) {
+        if (!nd.acc) return;
+        if (t >= nd.nextFlip) { nd.target = nd.nextFlip === 0 ? nd.target : 1 - nd.target; nd.nextFlip = t + 700 + Math.random() * 1600; }
+        nd.lit += (nd.target - nd.lit) * Math.min(1, dt / 300);
+      });
+      edges = edges.filter(function (ed) { return t - ed.t0 < GROW + ed.life + FADE; });
+      if (edges.length < EDGES && t >= nextSpawn) { spawn(t, false); nextSpawn = t + 60 + Math.random() * 200; }
+      draw(t);
       st.raf = requestAnimationFrame(loop);
     }
-    draw();
+    draw(now0);
     if (!Site.reduce) st.raf = requestAnimationFrame(loop);
   }
 
