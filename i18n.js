@@ -56,6 +56,7 @@
     nav_car: 'Career',
     cta_mail: 'Get in touch',
     cta_cv: 'Download CV',
+    globe_cta: 'GET IN TOUCH',
     live: 'Available'
   };
 
