@@ -224,6 +224,7 @@
     e.preventDefault();
     host.setPointerCapture(e.pointerId);
     if (!phone) return startHold();
+    host.classList.add('press'); pressedAt = performance.now();
     pressing = true;
     clearTimeout(graceTimer);
     graceTimer = setTimeout(function () {
@@ -232,10 +233,16 @@
       startHold();
     }, GRACE);
   });
+  var pressedAt = 0;
+  function unpress() {
+    if (!host.classList.contains('press')) return;
+    setTimeout(function () { host.classList.remove('press'); }, Math.max(0, 130 - (performance.now() - pressedAt)));
+  }
   function letGo() { if (egg.state === 'holding') egg.state = 'rewinding'; }
-  function cancel() { pressing = false; clearTimeout(graceTimer); letGo(); }
+  function cancel() { pressing = false; clearTimeout(graceTimer); unpress(); letGo(); }
   host.addEventListener('pointerup', function () {
     if (pressing) { pressing = false; clearTimeout(graceTimer); window.dispatchEvent(new Event('ldc:globetap')); }
+    unpress();
     letGo();
   });
   host.addEventListener('pointercancel', cancel);
