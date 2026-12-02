@@ -187,18 +187,19 @@
     var parts = all(PARTS), shells = all(SHELLS);
     parts.forEach(function (el) { glitch(el, false, true, rnd(120, 900)); });
     shells.forEach(function (el) { glitch(el, false, true, rnd(950, 1150)); });
+    if (globe) glitch(globe, false, true, rnd(1350, 1500));
     setTimeout(function () {
       window.dispatchEvent(new Event('ldc:poweroff'));
       var sb = root.style.scrollBehavior;
       root.style.scrollBehavior = 'auto';
       window.scrollTo(0, 0);
       root.style.scrollBehavior = sb;
-    }, 1200);
+    }, 1550);
     setTimeout(function () {
       try { sessionStorage.setItem('ldc-intro-boot', '1'); } catch (e) {}
       powerOffParts = parts; powerOffShells = shells;
       window.location.href = '/intro/';
-    }, 1750);
+    }, 2000);
   });
   var powerOffParts = null, powerOffShells = null;
   window.addEventListener('pageshow', function (e) {
@@ -208,6 +209,7 @@
     shells.forEach(function (el) { glitch(el, true, false, rnd(80, 260)); });
     setTimeout(function () { window.dispatchEvent(new Event('ldc:poweron')); }, 250);
     parts.forEach(function (el) { glitch(el, true, false, rnd(380, 1250)); });
+    if (globe) glitch(globe, true, false, rnd(1300, 1450));
     setTimeout(function () {
       all('.pw-x, .flick').forEach(function (el) { el.classList.remove('pw-x', 'flick'); });
       root.classList.remove('pw-busy');

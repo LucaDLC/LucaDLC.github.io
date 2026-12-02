@@ -55,7 +55,17 @@
     bx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bx.clearRect(0, 0, W, H);
     cells = [];
-    for (var i = 0; i < cols * rows; i++) { cells.push(roll(i)); paintCell(i); }
+    for (var i = 0; i < cols * rows; i++) { cells.push(roll(i)); if (!booting) paintCell(i); }
+    if (booting) {
+      order = [];
+      cells.forEach(function (v, i) {
+        if (!v.k) return;
+        var q = cellPos(i);
+        order.push([i, Math.hypot(q.x + CELL / 2 - cx, q.y + CELL / 2 - cy)]);
+      });
+      order.sort(function (a, b) { return a[1] - b[1]; });
+      revealIdx = 0; flashes = [];
+    }
   }
 
   var N = 24, EDGES = 28, GROW = 450, FADE = 550, MIN_ARC = 0.35, MAX_ARC = 1.7;
@@ -90,6 +100,35 @@
   function ease(x) { return x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3); }
   var t0 = performance.now();
   for (var e0 = 0; e0 < EDGES; e0++) spawnEdge(t0, true);
+
+  var booting = false, bootT = 0, BOOT_END = 2300, order = [], revealIdx = 0, flashes = [];
+  function cl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function back(x) { var s1 = 1.9; x -= 1; return 1 + (s1 + 1) * x * x * x + s1 * x * x; }
+  function waveR(e) { return e < 480 ? 0 : ease((e - 480) / 1100) * (Math.hypot(W, H) / 2 + 30); }
+  function startBoot() {
+    root.classList.remove('boot');
+    if (reduce) return;
+    booting = true; bootT = performance.now(); state = 'boot';
+    edges.forEach(function (ed) { ed.t0 = bootT + 1150 + Math.random() * 800; });
+    nextSpawn = bootT + 1900;
+  }
+  function flashCell(i, t) {
+    var q = cellPos(i), v = cells[i];
+    bx.clearRect(q.x - 1, q.y - 1, CELL + 2, CELL + 2);
+    bx.fillStyle = rgba(v.k === 2 ? ACC : HOT, Math.min(1, v.a * 2.5 + 0.35));
+    bx.fillRect(q.x, q.y, CELL, CELL);
+    flashes.push({ i: i, t: t });
+  }
+  function bootStep(t) {
+    var e = t - bootT, wr = waveR(e);
+    while (revealIdx < order.length && order[revealIdx][1] <= wr) flashCell(order[revealIdx++][0], t);
+    flashes = flashes.filter(function (f) { if (t - f.t > 170) { paintCell(f.i); return false; } return true; });
+    if (e < BOOT_END) return;
+    while (revealIdx < order.length) paintCell(order[revealIdx++][0]);
+    flashes.forEach(function (f) { paintCell(f.i); });
+    flashes = []; booting = false;
+    if (state === 'boot') state = 'idle';
+  }
 
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
@@ -126,6 +165,7 @@
   }
 
   function step(t, dt) {
+    if (booting) bootStep(t);
     if (state === 'holding') {
       p = Math.min(1, p + dt / HOLD);
       if (p >= 1) burst(t);
@@ -157,7 +197,7 @@
       return d > R * 0.1;
     });
 
-    if (!reduce && t >= twinkleAt && cells.length) {
+    if (!reduce && !booting && t >= twinkleAt && cells.length) {
       twinkleAt = t + 70;
       for (var n = 0; n < 18; n++) { var i = (Math.random() * cells.length) | 0; cells[i] = roll(i); paintCell(i); }
     }
@@ -214,6 +254,28 @@
       c.beginPath(); c.arc(cx, cy, gr, 0, Math.PI * 2); c.fill();
     }
 
+    var be = booting ? t - bootT : Infinity;
+    if (be < 900) {
+      if (be < 480) {
+        var on = be < 130 || (be >= 240 && be < 360) || be >= 420;
+        if (on) { c.fillStyle = rgba(ACC, 1); c.fillRect(cx - CELL / 2, cy - CELL / 2, CELL, CELL); }
+      } else {
+        var su = cl((be - 480) / 420), sr = R * (0.15 + 0.9 * ease(su));
+        var sg = c.createRadialGradient(cx, cy, 0, cx, cy, sr);
+        sg.addColorStop(0, rgba(HOT, 0.9 * (1 - su)));
+        sg.addColorStop(0.35, rgba(ACC, 0.55 * (1 - su)));
+        sg.addColorStop(1, rgba(ACC, 0));
+        c.fillStyle = sg; c.beginPath(); c.arc(cx, cy, sr, 0, Math.PI * 2); c.fill();
+      }
+    }
+    if (be >= 480 && be < 1700) {
+      var wp = cl((be - 480) / 1100);
+      c.save();
+      c.strokeStyle = rgba(ACC, 0.75 * (1 - wp)); c.lineWidth = 2 * k;
+      c.beginPath(); c.arc(cx, cy, waveR(be), 0, Math.PI * 2); c.stroke();
+      c.restore();
+    }
+
     var edgeCol = rgba(mix(INK, ACC, charge * 0.8), 1);
     c.strokeStyle = edgeCol; c.lineWidth = 0.8 * k; c.lineCap = 'butt';
     edges.forEach(function (ed) {
@@ -229,13 +291,19 @@
         prev = q;
       }
     });
-    nodes.map(function (n) { var q = project(n.x, n.y, n.z); q.n = n; return q; })
+    nodes.map(function (n, i) { var q = project(n.x, n.y, n.z); q.n = n; q.i = i; return q; })
       .sort(function (a, b) { return a.depth - b.depth; })
       .forEach(function (q) {
-        var f = (q.depth + 1) / 2, lit = Math.max(q.n.acc ? q.n.lit : 0, charge);
+        var sc = 1, fresh = 0;
+        if (be !== Infinity) {
+          var nu = cl((be - 560 - q.i * 24) / 300);
+          if (nu <= 0) return;
+          sc = back(nu); fresh = 1 - nu;
+        }
+        var f = (q.depth + 1) / 2, lit = Math.max(q.n.acc ? q.n.lit : 0, charge, fresh);
         c.fillStyle = rgba(mix(INK, ACC, lit), 1);
-        c.globalAlpha = 0.55 + 0.45 * f;
-        c.beginPath(); c.arc(q.sx, q.sy, (1 + 2 * f + lit * 0.8 + charge * 0.8) * k, 0, 7); c.fill();
+        c.globalAlpha = (0.55 + 0.45 * f) * Math.min(1, sc * 1.4);
+        c.beginPath(); c.arc(q.sx, q.sy, Math.max(0, (1 + 2 * f + lit * 0.8 + charge * 0.8) * k * sc), 0, 7); c.fill();
       });
     c.globalAlpha = 1;
 
@@ -249,18 +317,19 @@
     c.save();
     c.lineWidth = 1.5; c.setLineDash([4, 4]); c.lineDashOffset = reduce ? 0 : -t * 0.02;
     c.strokeStyle = rgba(INK, 0.6);
-    c.beginPath(); c.arc(cx, cy, ringR, 0, Math.PI * 2); c.stroke();
+    var rp = be === Infinity ? 1 : ease(cl((be - 520) / 700));
+    if (rp > 0) { c.beginPath(); c.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + rp * Math.PI * 2); c.stroke(); }
     if (charge > 0) {
       c.setLineDash([]); c.lineWidth = 2.5; c.strokeStyle = rgba(ACC, 1);
       c.beginPath(); c.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + (state === 'burst' || state === 'wipe' ? 1 : p) * Math.PI * 2); c.globalAlpha = state === 'burst' || state === 'wipe' ? charge : 1; c.stroke();
     }
     c.restore();
 
-    drawText(t, charge);
+    drawText(t, charge, be);
     if (u > 0) drawBurst(u);
   }
 
-  function drawText(t, charge) {
+  function drawText(t, charge, be) {
     var unit = PHRASE + '  ·  ';
     c.save();
     c.font = '800 ' + fs + 'px ' + FONT;
@@ -269,16 +338,20 @@
     var uw = widths.reduce(function (a, b) { return a + b; }, 0);
     var C = 2 * Math.PI * textR, n = Math.max(1, Math.round(C / uw)), scale = C / (n * uw);
     var a = reduce ? -Math.PI / 2 : -Math.PI / 2 - t * 0.00009;
-    c.fillStyle = rgba(mix(INK, ACC, charge), 0.9);
+    var base = rgba(mix(INK, ACC, charge), 0.9), total = n * unit.length, idx = 0;
+    var vis = be === Infinity ? total : Math.floor(cl((be - 1050) / 1050) * total);
     for (var r = 0; r < n; r++) {
       for (var i = 0; i < unit.length; i++) {
         var adv = widths[i] * scale / textR;
         a += adv / 2;
-        c.setTransform(dpr, 0, 0, dpr, 0, 0);
-        c.translate(cx + Math.cos(a) * textR, cy + Math.sin(a) * textR);
-        c.rotate(a + Math.PI / 2);
-        c.fillText(unit[i], 0, 0);
-        a += adv / 2;
+        if (idx < vis) {
+          c.fillStyle = vis < total && idx >= vis - 2 ? rgba(ACC, 1) : base;
+          c.setTransform(dpr, 0, 0, dpr, 0, 0);
+          c.translate(cx + Math.cos(a) * textR, cy + Math.sin(a) * textR);
+          c.rotate(a + Math.PI / 2);
+          c.fillText(unit[i], 0, 0);
+        }
+        a += adv / 2; idx++;
       }
     }
     c.restore();
@@ -374,29 +447,7 @@
   window.addEventListener('resize', resize);
   if (document.fonts && document.fonts.load) document.fonts.load('800 16px Doto').catch(function () {});
 
-  function glitchOn(el, at) {
-    var flips = 2 + ((Math.random() * 4) | 0), t0 = at - flips * 70;
-    el.classList.add('pw-x');
-    for (var k = 0; k < flips; k++) {
-      (function (k) {
-        setTimeout(function () { el.classList.toggle('pw-x', k % 2 !== 0); }, Math.max(0, t0 + k * (45 + Math.random() * 45)));
-      })(k);
-    }
-    setTimeout(function () { el.classList.remove('pw-x'); }, Math.max(0, at));
-  }
-  function boot() {
-    var bgEl = document.getElementById('bg'), fxEl = document.getElementById('fx');
-    root.classList.remove('boot');
-    if (reduce) return;
-    state = 'boot';
-    bgEl.classList.add('pw-x'); fxEl.classList.add('pw-x');
-    setTimeout(function () { bgEl.classList.remove('pw-x'); bgEl.classList.add('crt'); }, 150);
-    setTimeout(function () { bgEl.classList.remove('crt'); }, 1100);
-    glitchOn(fxEl, 700 + Math.random() * 400);
-    setTimeout(function () { if (state === 'boot') state = 'idle'; }, 1250);
-  }
-
+  if (root.classList.contains('boot')) startBoot();
   resize();
-  if (root.classList.contains('boot')) boot();
   requestAnimationFrame(frame);
 })();
