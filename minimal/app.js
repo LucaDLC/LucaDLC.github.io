@@ -17,7 +17,70 @@
     try { localStorage.setItem('ldc-theme', t); } catch (e) {}
     paintMeta();
     strip.paint();
+    field.paint();
   });
+
+  var field = (function () {
+    var wrap = document.querySelector('.wrap');
+    var cv = document.createElement('canvas');
+    cv.className = 'field';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(cv, document.body.firstChild);
+    var ctx = cv.getContext('2d'), STEP = 10, SIZE = 8, cells = [], dpr = 1, W = 0, H = 0, timer = 0, rz = 0;
+    function build() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      var r = wrap.getBoundingClientRect(), cs = getComputedStyle(wrap);
+      var L = r.left + parseFloat(cs.paddingLeft), R = r.right - parseFloat(cs.paddingRight);
+      var cols = Math.ceil(W / STEP) + 1, rows = Math.ceil(H / STEP) + 1, ox = Math.round((W - (cols * STEP - (STEP - SIZE))) / 2);
+      cells = [];
+      for (var y = 0; y < rows; y++) for (var c = 0; c < cols; c++) {
+        var x = ox + c * STEP, mid = x + SIZE / 2;
+        var d = mid < L ? L - mid : mid > R ? mid - R : -1;
+        if (d < 0) continue;
+        var f = Math.max(0, Math.min(1, (d - 6) / 180));
+        if (!f || Math.random() > 0.12 + 0.6 * f) continue;
+        cells.push({ x: x, y: y * STEP, a: (0.35 + Math.random() * 0.65) * f, lit: 0 });
+      }
+      paint();
+    }
+    function draw(cell, ink, acc) {
+      ctx.clearRect(cell.x - 1, cell.y - 1, SIZE + 2, SIZE + 2);
+      ctx.globalAlpha = cell.lit ? 0.85 : cell.a * 0.2;
+      ctx.fillStyle = cell.lit ? acc : ink;
+      ctx.fillRect(cell.x, cell.y, SIZE, SIZE);
+    }
+    function paint() {
+      var ink = css('--ink'), acc = css('--accent');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      cells.forEach(function (cell) { draw(cell, ink, acc); });
+      ctx.globalAlpha = 1;
+    }
+    function tick() {
+      timer = 0;
+      if (document.hidden || !cells.length) return;
+      var ink = css('--ink'), acc = css('--accent');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cells.forEach(function (cell) { if (cell.lit && --cell.lit === 0) draw(cell, ink, acc); });
+      if (Math.random() < 0.35) {
+        for (var n = 1 + (Math.random() < 0.3 ? 1 : 0); n > 0; n--) {
+          var cell = cells[(Math.random() * cells.length) | 0];
+          if (cell.a < 0.35) continue;
+          cell.lit = 1 + ((Math.random() * 3) | 0);
+          draw(cell, ink, acc);
+        }
+      }
+      ctx.globalAlpha = 1;
+      timer = setTimeout(tick, 250);
+    }
+    function wake() { if (!timer && !reduce) timer = setTimeout(tick, 250); }
+    window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(build, 150); });
+    document.addEventListener('visibilitychange', wake);
+    build(); wake();
+    return { paint: paint };
+  })();
 
   if (!reduce && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -139,7 +202,7 @@
         if (rr < rows && cc < cols) cur[rr * cols + cc] = info.cur[r * info.cols + c];
       }
     }
-    var ink = css('--ink'), acc = css('--accent');
+    var ink = css('--ink'), acc = css('--surge');
     var cy = (sr.top + sr.bottom) / 2, t0 = performance.now(), DUR = 1350, last = 0;
     function step(reach, density) {
       var nxt = new Uint8Array(cur.length);

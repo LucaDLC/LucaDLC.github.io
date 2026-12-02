@@ -20,7 +20,7 @@
 <style>
 :root{
   --paper:#e8e5de; --panel:#dedad2; --line:rgba(43,41,38,.14); --ink:#2b2926; --ink-2:#55514b; --muted:#7c776f;
-  --accent:#b84a22; --cell:rgba(43,41,38,.08);
+  --accent:#151412; --surge:#b84a22; --cell:rgba(43,41,38,.08);
   --font-dot:'Doto',ui-monospace,monospace;
   --font-text:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
   --gutter:clamp(20px,6vw,48px);
@@ -28,7 +28,7 @@
 }
 :root[data-theme="dark"]{
   --paper:#0b0b0a; --panel:#131211; --line:rgba(214,210,202,.12); --ink:#d6d2ca; --ink-2:#a29d94; --muted:#6f6b64;
-  --accent:#d9582f; --cell:rgba(214,210,202,.07);
+  --accent:#ffffff; --surge:#d9582f; --cell:rgba(214,210,202,.07);
   color-scheme:dark;
 }
 *{box-sizing:border-box;}
@@ -41,7 +41,8 @@ button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor
 ::selection{background:var(--accent); color:var(--paper);}
 .dot{font-family:var(--font-dot); font-variation-settings:"ROND" 0; font-weight:700;}
 
-.wrap{max-width:640px; margin:0 auto; padding:0 var(--gutter) 72px;}
+.wrap{position:relative; z-index:1; max-width:640px; margin:0 auto; padding:0 var(--gutter) 72px;}
+.field{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none;}
 
 .status{display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--line);
   font:700 12px/1 var(--font-dot); letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
@@ -49,7 +50,7 @@ button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor
 .batt::after{content:""; position:absolute; right:-4.5px; top:50%; width:2.5px; height:5px; background:currentColor; transform:translateY(-50%);}
 .batt i{width:4px; height:7px; background:var(--cell);}
 .batt i:first-child{background:var(--accent); animation:standby 2s steps(1,end) infinite;}
-.batt i.full{background:var(--accent); animation:none;}
+.batt i.full{background:var(--surge); animation:none;}
 @keyframes standby{50%{opacity:.15;}}
 .status .ps{white-space:nowrap;}
 .status .sp{flex:1;}
@@ -232,7 +233,7 @@ details[open] .more{animation:lowfps .5s steps(3,end) both;}
   </footer>
 </div>
 
-<script src="app.js?v=60"></script>
+<script src="app.js?v=61"></script>
 <script src="i18n.js?v=60"></script>
 </body>
 </html>
