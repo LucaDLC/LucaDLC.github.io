@@ -204,7 +204,8 @@
 
   function population() { var p = 0; for (var i = 0; i < cur.length; i++) p += cur[i]; return p; }
 
-  var powered = true, bootT = 0, BOOT = 1400, reveal = null;
+  var powered = true, bootT = 0, BOOT = 1400, reveal = null, charge = 0;
+  window.addEventListener('ldc:charge', function (e) { charge = e.detail || 0; });
   window.addEventListener('ldc:poweroff', function () { powered = false; ctx.clearRect(0, 0, W, H); });
   window.addEventListener('ldc:poweron', function () {
     seed();
@@ -251,6 +252,13 @@
     if (hover >= 0 && hover < cur.length) {
       ctx.globalAlpha = 0.45; ctx.fillStyle = col.accent;
       ctx.fillRect(ox + (hover % cols) * CELL, oy + ((hover / cols) | 0) * CELL, s, s);
+    }
+    if (charge > 0) {
+      for (var n = 0, m = (charge * charge * 40) | 0; n < m; n++) {
+        var j = (Math.random() * cols * rows) | 0;
+        ctx.globalAlpha = 0.4 + Math.random() * 0.5; ctx.fillStyle = Math.random() < 0.5 ? col.accent : col.ink;
+        ctx.fillRect(ox + (j % cols) * CELL, oy + ((j / cols) | 0) * CELL, s, s);
+      }
     }
     ctx.globalAlpha = 1;
     drawRing(performance.now());

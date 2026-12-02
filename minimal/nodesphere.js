@@ -188,6 +188,8 @@
       nd.lit += (nd.target - nd.lit) * Math.min(1, dt / 300);
     }
     stepEgg(t, dt);
+    var cp = egg.state === 'holding' || egg.state === 'rewinding' ? egg.p : 0;
+    if (cp !== sentP && phoneMQ.matches) { sentP = cp; window.dispatchEvent(new CustomEvent('ldc:charge', { detail: cp })); }
     cull(t);
     draw(t);
     raf = requestAnimationFrame(frame);
@@ -212,7 +214,7 @@
   var eggMQ = window.matchMedia('(pointer: fine) and (min-width: 901px)');
   var phoneMQ = window.matchMedia('(max-width: 900px)');
   host.addEventListener('contextmenu', function (e) { if (phoneMQ.matches) e.preventDefault(); });
-  var GRACE = 1000, pressing = false, graceTimer = 0;
+  var GRACE = 1000, pressing = false, graceTimer = 0, sentP = 0;
   function startHold() {
     if (animOn() && (egg.state === 'idle' || egg.state === 'rewinding')) egg.state = 'holding';
   }

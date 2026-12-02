@@ -127,11 +127,11 @@ a{color:inherit; text-decoration:none;}
 :root:not([data-theme="dark"]) .theme-btn .moon{opacity:0;}
 @media (prefers-reduced-motion: reduce){ .theme-btn .ti{transition:none;} }
 
-.pw-off .aside, .pw-off .main > :not(.topbar), .pw-off .topbar > :not(.mono-mark){animation:pw-off .42s steps(1,end) forwards;}
-@keyframes pw-off{0%{opacity:1;} 15%{opacity:.25;} 30%{opacity:1;} 45%{opacity:.08;} 60%{opacity:.7;} 75%,100%{opacity:0;}}
-.pw-on .aside, .pw-on .main > :not(.topbar), .pw-on .topbar > :not(.mono-mark){animation:pw-on .7s steps(1,end) both;}
-@keyframes pw-on{0%{opacity:0;} 20%{opacity:.6;} 30%{opacity:.1;} 45%{opacity:1;} 55%{opacity:.35;} 70%,100%{opacity:1;}}
-.pw-on .photo img{animation:crt-on .9s cubic-bezier(.2,.7,.2,1) both;}
+.pw-busy *, .pw-busy *::before, .pw-busy *::after{transition:none !important;}
+.pw-x{opacity:0 !important;}
+.flick{opacity:.12 !important; transition:none !important;}
+.led-fx{position:fixed; inset:0; width:100%; height:100%; z-index:48; pointer-events:none;}
+.photo.crt img{animation:crt-on .9s cubic-bezier(.2,.7,.2,1) both;}
 @keyframes crt-on{
   0%{clip-path:inset(50% 50% 50% 50%); filter:brightness(4) saturate(0);}
   18%{clip-path:inset(49.6% 0 49.6% 0); filter:brightness(5) saturate(0);}
@@ -139,21 +139,25 @@ a{color:inherit; text-decoration:none;}
   60%{clip-path:inset(0); filter:brightness(1.5) contrast(1.2);}
   100%{clip-path:inset(0); filter:none;}
 }
-.pw-on .photo::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+.photo.crt::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
   background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); animation:scan-out 1.4s ease-in forwards;}
 @keyframes scan-out{0%,55%{opacity:1;} 100%{opacity:0;}}
 .mg-arc, .dock{display:none;}
 @media (max-width:900px){
   .mg-arc{display:block; position:absolute; left:50%; top:50%; width:100px; height:100px; transform:translate(-50%,-50%); overflow:visible; touch-action:none;}
-  .mg-arc text{font:700 8px var(--font-dot); letter-spacing:.06em; fill:var(--ink); opacity:.8;}
+  .mono-mark::before{content:""; position:absolute; left:50%; top:50%; width:104px; height:104px; transform:translate(-50%,-50%); border-radius:50%;
+    background:var(--paper); box-shadow:0 0 0 1px var(--tone-2), 0 8px 28px rgba(0,0,0,.28);}
+  .mg-arc text{font:800 8.5px var(--font-dot); letter-spacing:.06em; fill:var(--ink);}
   .dock{display:block; position:fixed; z-index:49; left:0; right:0; bottom:calc(14px + env(safe-area-inset-bottom)); height:52px; pointer-events:none;}
   .dock .btn{position:absolute; top:50%; flex:none; padding:12px 16px; font-size:15px; opacity:0; visibility:hidden;
     transition:opacity .22s ease, transform .35s var(--ease-out), visibility 0s .35s;}
   .dock .btn.quiet{background:var(--panel);}
-  .dock .d-mail{right:calc(50% + 46px); transform:translate(28px,-50%) scale(.85);}
-  .dock .d-cv{left:calc(50% + 46px); transform:translate(-28px,-50%) scale(.85);}
+  .dock .d-mail{right:calc(50% + 60px); transform:translate(28px,-50%) scale(.85);}
+  .dock .d-in{left:calc(50% + 60px); background:var(--hot); color:var(--paper); transform:translate(-28px,-50%) scale(.85);}
+  .dock .d-cv{top:auto; bottom:calc(50% + 60px); left:50%; transform:translate(-50%,24px) scale(.85);}
   .dock.open .btn{opacity:1; visibility:visible; pointer-events:auto; transform:translate(0,-50%);
     transition:opacity .22s ease, transform .35s var(--ease-out), visibility 0s;}
+  .dock.open .d-cv{transform:translate(-50%,0);}
 }
 .lang{display:flex; align-items:center; gap:2px; font:600 14px/1 var(--font-text); color:var(--muted);}
 .lang button{font:inherit; color:inherit; background:none; border:0; padding:10px 6px; cursor:pointer;
@@ -268,7 +272,7 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
   .mono-mark{position:fixed; z-index:50; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); width:52px; height:52px;
     transform:translateX(-50%); touch-action:none; -webkit-touch-callout:none;}
   .theme-btn{order:-1; margin-left:-9px;}
-  .foot{margin-inline:var(--gutter); padding-inline:0; margin-bottom:96px;}
+  .foot{margin-inline:var(--gutter); padding-inline:0; margin-bottom:150px;}
   .sec{margin-top:88px;}
 }
 @media (max-width:600px){
@@ -476,13 +480,14 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
     <div class="dock" id="dock">
       <a class="btn primary d-mail" href="mailto:workspace.delconteluca@gmail.com" tabindex="-1">Email <span class="ar">↗</span></a>
       <a class="btn quiet d-cv" href="/Curriculum.pdf" download="Curriculum_Luca_Del_Conte.pdf" tabindex="-1">CV <span class="ar">↓</span></a>
+      <a class="btn d-in" href="https://www.linkedin.com/in/luca-del-conte/" target="_blank" rel="noopener" tabindex="-1">LinkedIn <span class="ar">↗</span></a>
     </div>
   </main>
 </div>
 
-<script src="dotfield.js?v=49"></script>
-<script src="nodesphere.js?v=50"></script>
-<script src="app.js?v=50"></script>
+<script src="dotfield.js?v=50"></script>
+<script src="nodesphere.js?v=51"></script>
+<script src="app.js?v=51"></script>
 <script src="i18n.js?v=52"></script>
 </body>
 </html>
