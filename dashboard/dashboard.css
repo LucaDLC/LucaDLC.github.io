@@ -286,5 +286,5 @@ button{font:inherit; color:inherit;}
 .home .dot{text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.45em; text-decoration-color:transparent;}
 .home:hover .dot, .home:focus-visible .dot{text-decoration-color:var(--accent); animation:tl-blink 1s steps(1,end) infinite;}
 @media (prefers-reduced-motion: reduce){ .home:hover .dot, .home:focus-visible .dot{animation:none;} }
-.topbar.stack.two > .subnav{display:grid; grid-template-columns:repeat(2,auto); justify-content:center; justify-items:center;}
+.topbar.stack.two > .subnav{display:grid; grid-template-columns:repeat(2,auto); justify-content:center; justify-items:center; column-gap:24px;}
 @media (min-width:901px){ .topbar.stack .subnav + .lang{margin-left:-6px;} .topbar.stack .theme-btn{margin-left:auto;} }

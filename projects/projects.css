@@ -262,5 +262,5 @@ button.bar{width:100%; font:inherit; color:inherit;}
 @keyframes now-blink{65%{background:transparent;}}
 @media (prefers-reduced-motion: no-preference){ .ptl-now::after{animation:now-blink-txt 1.2s steps(1,end) infinite;} }
 @keyframes now-blink-txt{65%{color:transparent;}}
-.topbar.stack.two > .subnav{display:grid; grid-template-columns:repeat(2,auto); justify-content:center; justify-items:center;}
+.topbar.stack.two > .subnav{display:grid; grid-template-columns:repeat(2,auto); justify-content:center; justify-items:center; column-gap:24px;}
 @media (min-width:901px){ .topbar.stack .subnav + .lang{margin-left:-6px;} .topbar.stack .theme-btn{margin-left:auto;} }
