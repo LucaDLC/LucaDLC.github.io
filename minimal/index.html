@@ -109,7 +109,7 @@ a{color:inherit; text-decoration:none;}
 .dotfield{position:relative; flex:1 1 auto; min-height:120px; contain:strict; touch-action:pan-y;}
 .dotfield canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
 
-.main{padding:28px var(--gutter) 72px; min-width:0;}
+.main{padding:28px var(--gutter) 40px; min-width:0;}
 .topbar{display:flex; align-items:center; justify-content:space-between; gap:16px;}
 .mono-mark{width:88px; height:88px; position:relative; flex:none; user-select:none; -webkit-user-select:none;}
 @media (min-width:901px){
@@ -244,7 +244,12 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
 
 .foot{margin-top:clamp(80px,12vh,120px); padding-top:28px; display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px 32px; border-top:2px solid var(--tone-2);}
 .foot .wm{font-size:clamp(32px,3.4vw,48px); line-height:1;}
+.foot nav{display:flex; flex-wrap:wrap; gap:8px 22px; font-size:16px; color:var(--ink-2);}
 .foot small{display:block; margin-top:10px; font-size:14px; color:var(--muted);}
+.foot .tl{transition:none; text-underline-offset:.22em;}
+.foot .tl:hover, .foot .tl:focus-visible{text-decoration-color:var(--accent); animation:tl-blink 1s steps(1,end) infinite;}
+@keyframes tl-blink{50%{text-decoration-color:transparent;}}
+@media (prefers-reduced-motion: reduce){ .foot .tl:hover, .foot .tl:focus-visible{animation:none;} }
 
 @media (prefers-reduced-motion: no-preference){
   .rv.pre{opacity:0; transform:translateY(18px);}
@@ -271,6 +276,7 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
     transform:translateX(-50%); touch-action:none; -webkit-touch-callout:none;}
   .theme-btn{order:-1; margin-left:-9px;}
   .foot{margin-inline:var(--gutter); padding-inline:0; margin-bottom:170px;}
+  .actions, .foot nav{display:none;}
   .sec{margin-top:88px;}
 }
 @media (max-width:600px){
@@ -469,6 +475,11 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
         <div class="wm dot">Luca Del Conte</div>
         <small data-k="foot_loc">Asti · Copenaghen</small>
       </div>
+      <nav aria-label="Contatti">
+        <a class="tl" href="mailto:workspace.delconteluca@gmail.com">Email</a>
+        <a class="tl" href="https://www.linkedin.com/in/luca-del-conte/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="tl" href="/Curriculum.pdf" download="Curriculum_Luca_Del_Conte.pdf">CV (PDF)</a>
+      </nav>
     </footer>
     <div class="dock" id="dock">
       <a class="btn primary d-mail" href="mailto:workspace.delconteluca@gmail.com" tabindex="-1">Email <span class="ar">↗</span></a>
