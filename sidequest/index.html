@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sidequest — Luca Del Conte</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#131211" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<script>
+  (function () {
+    var t = 'dark';
+    try { if (localStorage.getItem('ldc-theme') === 'light') t = 'light'; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="sidequest.css?v=9" />
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home" href="/"><span class="ar" aria-hidden="true">←</span> <span class="dot">Home</span></a>
+    <nav class="subnav" aria-label="Pagine">
+      <a href="/dashboard/">Dashboard</a>
+      <a href="/projects/" data-en="Projects">Progetti</a>
+      <a href="/career/" data-en="Career">Carriera</a>
+      <a href="/sidequest/" aria-current="page">Sidequest</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Lingua / Language">
+      <button type="button" data-set-lang="it" aria-pressed="true" lang="it">IT</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" data-set-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+    <button class="lang-bit" id="langBit" type="button" data-lang="it" aria-label="Lingua: italiano. Passa all’inglese">
+      <span class="lb-cur">IT</span><span class="lb-track" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Tema chiaro / scuro"><svg class="ti sun" viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/></svg><svg class="ti moon" viewBox="0 0 9 9" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/></svg></button>
+  </header>
+
+  <section class="hero">
+    <h1 class="title dot rv">Sidequest</h1>
+    <p class="lede rv" data-en="Everything outside study and the main job: bodybuilding, modelling, writing, game design. Every month spent on a sidequest is XP.">Tutto quello che sta fuori dallo studio e dal lavoro principale: bodybuilding, moda, scrittura, game design. Ogni mese passato su una sidequest vale XP.</p>
+    <div class="player rv">
+      <div class="lv" aria-label="Livello"><small>LV</small><b id="lvNum">1</b></div>
+      <div class="xp">
+        <div class="row"><span id="xpText"></span><span id="xpNext"></span></div>
+        <div class="xpbar" id="xpbar" aria-hidden="true"></div>
+      </div>
+      <div class="stats">
+        <div><b id="stQ">0</b><span>quest</span></div>
+        <div><b id="stA">0</b><span data-en="active">attive</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-log">
+    <span class="sec-mark" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span>
+    <h2 class="dot rv" id="h-log" data-en="Quest log">Diario delle quest</h2>
+    <p class="sub rv" data-en="Pick a quest. Arrow keys work too.">Scegli una quest. Funzionano anche le frecce.</p>
+    <div class="log rv">
+      <ul class="qlist" id="qlist" role="tablist" aria-label="Quest"></ul>
+      <div class="qd" id="qd" role="tabpanel"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-gal">
+    <span class="sec-mark" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span>
+    <h2 class="dot rv" id="h-gal" data-en="In front of the lens">Davanti all’obiettivo</h2>
+    <p class="sub rv" data-en="The modelling sidequest, shot by shot. Click a frame.">La sidequest da modello, scatto dopo scatto. Clicca un fotogramma.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-heat">
+    <span class="sec-mark" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span>
+    <h2 class="dot rv" id="h-heat" data-en="Activity">Attività</h2>
+    <p class="sub rv" data-en="How many sidequests were running each month. The brighter, the more at once.">Quante sidequest erano attive ogni mese. Più è acceso, più erano in parallelo.</p>
+    <div class="heat rv" id="heat"></div>
+  </section>
+
+  <section class="sec" aria-label="Motto">
+    <blockquote class="motto rv">
+      <span class="cell on"></span>
+      <p style="margin:0" data-en="“Whether a failure or a success, you will always learn something that helps you level up.”">«Che si tratti di un fallimento o di un successo, imparerai sempre qualcosa che ti aiuterà a salire di livello.»</p>
+    </blockquote>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <div class="wm dot">Luca Del Conte</div>
+      <small data-en="Asti · Copenhagen">Asti · Copenaghen</small>
+    </div>
+    <nav aria-label="Contatti">
+      <a class="tl" href="mailto:workspace.delconteluca@gmail.com">Email</a>
+      <a class="tl" href="https://www.linkedin.com/in/luca-del-conte/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="tl" href="/Curriculum.pdf" download="Curriculum_Luca_Del_Conte.pdf">CV (PDF)</a>
+    </nav>
+  </footer>
+</div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<script src="sidequest.js?v=9"></script>
+</body>
+</html>

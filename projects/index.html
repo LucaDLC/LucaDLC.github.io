@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Progetti — Luca Del Conte</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#131211" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<script>
+  (function () {
+    var t = 'dark';
+    try { if (localStorage.getItem('ldc-theme') === 'light') t = 'light'; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="projects.css?v=7" />
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home" href="/"><span class="ar" aria-hidden="true">←</span> <span class="dot">Home</span></a>
+    <nav class="subnav" aria-label="Pagine">
+      <a href="/dashboard/">Dashboard</a>
+      <a href="/projects/" aria-current="page" data-en="Projects">Progetti</a>
+      <a href="/career/" data-en="Career">Carriera</a>
+      <a href="/sidequest/">Sidequest</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Lingua / Language">
+      <button type="button" data-set-lang="it" aria-pressed="true" lang="it">IT</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" data-set-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+    <button class="lang-bit" id="langBit" type="button" data-lang="it" aria-label="Lingua: italiano. Passa all’inglese">
+      <span class="lb-cur">IT</span><span class="lb-track" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Tema chiaro / scuro"><svg class="ti sun" viewBox="0 0 9 9" aria-hidden="true"><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/></svg><svg class="ti moon" viewBox="0 0 9 9" aria-hidden="true"><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/></svg></button>
+  </header>
+
+  <section class="hero">
+    <h1 class="title dot rv" data-en="Projects">Progetti</h1>
+    <p class="lede rv" data-en="Machine learning, web apps, tools and research: what I have built in and out of work, from the diploma to the MSc. Click any project to open it.">Machine learning, web app, tool e ricerca: quello che ho costruito dentro e fuori dal lavoro, dal diploma al MSc. Clicca su un progetto per aprirlo.</p>
+    <div class="kpis rv">
+      <div class="kpi"><b class="num">0</b><span data-en="projects">progetti</span></div>
+      <div class="kpi"><b class="num">0</b><span data-en="technologies">tecnologie</span></div>
+      <div class="kpi"><b class="num">0</b><span data-en="areas">aree</span></div>
+      <div class="kpi"><b class="num">0</b><span data-en="years of building">anni di progetti</span></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-map">
+    <span class="sec-mark" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span>
+    <h2 class="dot rv" id="h-map" data-en="Map">Mappa</h2>
+    <p class="sub rv" data-en="Every project on a timeline, by area. Orange bars are still running.">Ogni progetto sulla linea del tempo, per area. In arancione quelli ancora attivi.</p>
+    <div class="ptl rv" id="ptl"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-all" id="all">
+    <span class="sec-mark" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span>
+    <h2 class="dot rv" id="h-all" data-en="All projects">Tutti i progetti</h2>
+    <p class="sub rv" data-en="Filter by area, or pick a technology in the stack chart below.">Filtra per area, oppure scegli una tecnologia nel grafico dello stack qui sotto.</p>
+    <div class="filters rv">
+      <div class="chips" id="cats" role="group" aria-label="Aree"></div>
+      <button type="button" class="stack-pill" id="stackPill"></button>
+    </div>
+    <div class="pgrid" id="pgrid"></div>
+    <p class="empty" id="empty" data-en="No project matches these filters.">Nessun progetto con questi filtri.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-stack">
+    <span class="sec-mark" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span>
+    <h2 class="dot rv" id="h-stack" data-en="Stack">Stack</h2>
+    <p class="sub rv" data-en="How many projects use each technology. Click a bar to filter the projects.">In quanti progetti compare ogni tecnologia. Clicca una barra per filtrare i progetti.</p>
+    <div class="bars rv" id="stackBars" style="max-width:48rem"></div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <div class="wm dot">Luca Del Conte</div>
+      <small data-en="Asti · Copenhagen">Asti · Copenaghen</small>
+    </div>
+    <nav aria-label="Contatti">
+      <a class="tl" href="mailto:workspace.delconteluca@gmail.com">Email</a>
+      <a class="tl" href="https://www.linkedin.com/in/luca-del-conte/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="tl" href="/Curriculum.pdf" download="Curriculum_Luca_Del_Conte.pdf">CV (PDF)</a>
+    </nav>
+  </footer>
+</div>
+
+<dialog class="pd" id="pd" aria-labelledby="pdTitle">
+  <div class="pd-in">
+    <button class="pd-x" id="pdX" type="button" aria-label="Chiudi">×</button>
+    <div id="pdBody"></div>
+  </div>
+</dialog>
+
+<script src="projects.js?v=4"></script>
+</body>
+</html>
