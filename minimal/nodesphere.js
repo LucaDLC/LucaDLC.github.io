@@ -162,7 +162,7 @@
       e.p = Math.min(1, e.p + dt / HOLD); ringAlpha = 1;
       if (e.p >= 1) {
         e.state = 'clearing'; e.t = t;
-        if (phoneMQ.matches) window.dispatchEvent(new Event('ldc:powercycle'));
+        window.dispatchEvent(new Event('ldc:powercycle'));
       }
     } else if (e.state === 'rewinding') {
       e.p = Math.max(0, e.p - dt / REWIND);
@@ -189,7 +189,7 @@
     }
     stepEgg(t, dt);
     var cp = egg.state === 'holding' || egg.state === 'rewinding' ? egg.p : 0;
-    if (cp !== sentP && phoneMQ.matches) { sentP = cp; window.dispatchEvent(new CustomEvent('ldc:charge', { detail: cp })); }
+    if (cp !== sentP) { sentP = cp; window.dispatchEvent(new CustomEvent('ldc:charge', { detail: cp })); }
     cull(t);
     draw(t);
     raf = requestAnimationFrame(frame);

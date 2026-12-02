@@ -204,12 +204,40 @@
 
   function population() { var p = 0; for (var i = 0; i < cur.length; i++) p += cur[i]; return p; }
 
+  var powered = true, bootT = 0, BOOT = 1400, reveal = null, charge = 0;
+  window.addEventListener('ldc:charge', function (e) { charge = e.detail || 0; });
+  window.addEventListener('ldc:poweroff', function () {
+    if (cap && interactive) setInteractive(false);
+    powered = false; ctx.clearRect(0, 0, W, H);
+  });
+  window.addEventListener('ldc:poweron', function () {
+    seed();
+    powered = true; bootT = performance.now();
+    reveal = new Float32Array(cols * rows);
+    var band = [], r = 0;
+    while (r < rows) {
+      var h = 1 + ((Math.random() * 4) | 0), b = Math.random() * 0.55;
+      for (var k = 0; k < h && r < rows; k++, r++) band[r] = b;
+    }
+    for (var i = 0; i < cols * rows; i++) reveal[i] = band[(i / cols) | 0] + Math.random() * 0.4;
+    if (!running()) { reveal = null; render(1); }
+  });
+
   function render(t) {
     var s = CELL - GAP, ease = 1 - Math.pow(1 - t, 3);
     ctx.clearRect(0, 0, W, H);
+    if (!powered) return;
+    var bk = 1;
+    if (reveal) { bk = (performance.now() - bootT) / BOOT; if (bk >= 1) { reveal = null; bk = 1; } }
     for (var r = 0; r < rows; r++) {
+      var shift = reveal && Math.random() < 0.12 * (1 - bk) ? (Math.random() < 0.5 ? -1 : 1) * CELL * (1 + ((Math.random() * 3) | 0)) : 0;
       for (var c = 0; c < cols; c++) {
-        var i = r * cols + c, x = ox + c * CELL, y = oy + r * CELL;
+        var i = r * cols + c, x = ox + c * CELL + shift, y = oy + r * CELL;
+        if (reveal && reveal[i] > bk) continue;
+        if (reveal && bk - reveal[i] < 0.07) {
+          ctx.globalAlpha = cur[i] ? 0.95 : 0.35; ctx.fillStyle = Math.random() < 0.5 ? col.accent : col.ink; ctx.fillRect(x, y, s, s);
+          continue;
+        }
         ctx.globalAlpha = 0.07; ctx.fillStyle = col.ink; ctx.fillRect(x, y, s, s);
         if (cur[i]) {
           if (age[i] === 0 && !prev[i]) {
@@ -227,6 +255,13 @@
     if (hover >= 0 && hover < cur.length) {
       ctx.globalAlpha = 0.45; ctx.fillStyle = col.accent;
       ctx.fillRect(ox + (hover % cols) * CELL, oy + ((hover / cols) | 0) * CELL, s, s);
+    }
+    if (charge > 0) {
+      for (var n = 0, m = (charge * charge * 40) | 0; n < m; n++) {
+        var j = (Math.random() * cols * rows) | 0;
+        ctx.globalAlpha = 0.4 + Math.random() * 0.5; ctx.fillStyle = Math.random() < 0.5 ? col.accent : col.ink;
+        ctx.fillRect(ox + (j % cols) * CELL, oy + ((j / cols) | 0) * CELL, s, s);
+      }
     }
     ctx.globalAlpha = 1;
     drawRing(performance.now());

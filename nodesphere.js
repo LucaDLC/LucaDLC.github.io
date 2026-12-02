@@ -160,7 +160,10 @@
     var e = egg;
     if (e.state === 'holding') {
       e.p = Math.min(1, e.p + dt / HOLD); ringAlpha = 1;
-      if (e.p >= 1) { e.state = 'clearing'; e.t = t; }
+      if (e.p >= 1) {
+        e.state = 'clearing'; e.t = t;
+        window.dispatchEvent(new Event('ldc:powercycle'));
+      }
     } else if (e.state === 'rewinding') {
       e.p = Math.max(0, e.p - dt / REWIND);
       if (e.p <= 0) e.state = 'idle';
@@ -185,6 +188,8 @@
       nd.lit += (nd.target - nd.lit) * Math.min(1, dt / 300);
     }
     stepEgg(t, dt);
+    var cp = egg.state === 'holding' || egg.state === 'rewinding' ? egg.p : 0;
+    if (cp !== sentP) { sentP = cp; window.dispatchEvent(new CustomEvent('ldc:charge', { detail: cp })); }
     cull(t);
     draw(t);
     raf = requestAnimationFrame(frame);
@@ -207,17 +212,41 @@
   window.addEventListener('ldc:anim', start);
 
   var eggMQ = window.matchMedia('(pointer: fine) and (min-width: 901px)');
+  var phoneMQ = window.matchMedia('(max-width: 900px)');
+  host.addEventListener('contextmenu', function (e) { if (phoneMQ.matches) e.preventDefault(); });
+  var GRACE = 1000, pressing = false, graceTimer = 0, sentP = 0;
+  function startHold() {
+    if (animOn() && (egg.state === 'idle' || egg.state === 'rewinding')) egg.state = 'holding';
+  }
   host.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || !eggMQ.matches || !animOn()) return;
-    if (egg.state !== 'idle' && egg.state !== 'rewinding') return;
+    var desk = eggMQ.matches && e.pointerType === 'mouse', phone = phoneMQ.matches;
+    if ((!desk && !phone) || e.button !== 0) return;
     e.preventDefault();
     host.setPointerCapture(e.pointerId);
-    egg.state = 'holding';
+    if (!phone) return startHold();
+    host.classList.add('press'); pressedAt = performance.now();
+    pressing = true;
+    clearTimeout(graceTimer);
+    graceTimer = setTimeout(function () {
+      if (!pressing) return;
+      pressing = false;
+      startHold();
+    }, GRACE);
   });
+  var pressedAt = 0;
+  function unpress() {
+    if (!host.classList.contains('press')) return;
+    setTimeout(function () { host.classList.remove('press'); }, Math.max(0, 130 - (performance.now() - pressedAt)));
+  }
   function letGo() { if (egg.state === 'holding') egg.state = 'rewinding'; }
-  host.addEventListener('pointerup', letGo);
-  host.addEventListener('pointercancel', letGo);
-  host.addEventListener('lostpointercapture', letGo);
+  function cancel() { pressing = false; clearTimeout(graceTimer); unpress(); letGo(); }
+  host.addEventListener('pointerup', function () {
+    if (pressing) { pressing = false; clearTimeout(graceTimer); window.dispatchEvent(new Event('ldc:globetap')); }
+    unpress();
+    letGo();
+  });
+  host.addEventListener('pointercancel', cancel);
+  host.addEventListener('lostpointercapture', cancel);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

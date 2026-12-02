@@ -76,4 +76,122 @@
   window.addEventListener('ldc:themetoggle', function () {
     setTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
   });
+
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  var led = document.createElement('canvas'), lctx = led.getContext('2d'), leds = [], ledRaf = 0;
+  led.className = 'led-fx';
+  led.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(led);
+  function sizeLed() {
+    var d = Math.min(2, window.devicePixelRatio || 1);
+    led.width = Math.round(window.innerWidth * d); led.height = Math.round(window.innerHeight * d);
+    lctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  sizeLed();
+  window.addEventListener('resize', sizeLed);
+  function inView(r) { return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth && r.width > 0; }
+  function burst(el, n) {
+    var r = el.getBoundingClientRect();
+    if (!inView(r)) return;
+    var now = performance.now(), ink = css('--ink'), acc = css('--accent');
+    for (var k = 0; k < n; k++) {
+      var side = Math.random(), x, y, pad = rnd(-10, 10);
+      if (side < 0.5) { x = rnd(r.left - 8, r.right + 8); y = Math.random() < 0.5 ? r.top + pad : r.bottom + pad; }
+      else { y = rnd(r.top - 8, r.bottom + 8); x = Math.random() < 0.5 ? r.left + pad : r.right + pad; }
+      var s = [3, 4, 4, 6][(Math.random() * 4) | 0];
+      leds.push({ x: Math.round(x / 4) * 4, y: Math.round(y / 4) * 4, s: s, t0: now + rnd(0, 60), life: rnd(60, 220), c: Math.random() < 0.35 ? acc : ink, ph: rnd(25, 55) });
+    }
+    if (!ledRaf) ledRaf = requestAnimationFrame(drawLeds);
+  }
+  function drawLeds(now) {
+    lctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    leds = leds.filter(function (l) { return now < l.t0 + l.life; });
+    leds.forEach(function (l) {
+      if (now < l.t0 || ((now - l.t0) / l.ph | 0) % 2) return;
+      lctx.globalAlpha = 0.85; lctx.fillStyle = l.c;
+      lctx.fillRect(l.x, l.y, l.s, l.s);
+    });
+    lctx.globalAlpha = 1;
+    ledRaf = leds.length ? requestAnimationFrame(drawLeds) : 0;
+    if (!ledRaf) lctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+
+  var charge = 0, chargeRaf = 0, GRAPHICS = '.cell, .sec-mark i, .photo, .dotfield, .lb-track i, .theme-btn, .name';
+  function flickOnce(el, ms) {
+    el.classList.add('flick');
+    setTimeout(function () { el.classList.remove('flick'); }, ms);
+  }
+  function chargeLoop() {
+    chargeRaf = 0;
+    if (charge <= 0 || cycling) return;
+    var pool = all(GRAPHICS).filter(function (el) { return inView(el.getBoundingClientRect()); });
+    var tries = charge * charge * 3;
+    while (pool.length && Math.random() < tries) {
+      var el = pool[(Math.random() * pool.length) | 0];
+      flickOnce(el, rnd(40, 70 + 120 * charge));
+      if (charge > 0.45 && Math.random() < charge * 0.5) burst(el, 2 + ((charge * 5) | 0));
+      tries -= 1;
+    }
+    chargeRaf = requestAnimationFrame(chargeLoop);
+  }
+  window.addEventListener('ldc:charge', function (e) {
+    charge = e.detail || 0;
+    if (charge > 0 && !chargeRaf) chargeRaf = requestAnimationFrame(chargeLoop);
+  });
+
+  var PARTS = '.topbar > :not(.mono-mark), .photo, .life-cap, .dotfield, .intro > *, .motto, .sec-mark, .sec h2, .entry, .skills > *, .details > *, .foot > *';
+  var SHELLS = '.aside, .entries, .foot, .skills, .details';
+  function glitch(el, from, to, at, done) {
+    var flips = 2 + ((Math.random() * 4) | 0), t = at - flips * 70;
+    el.classList.toggle('pw-x', from);
+    for (var k = 0; k < flips; k++) {
+      (function (k) {
+        setTimeout(function () {
+          el.classList.toggle('pw-x', k % 2 === 0 ? to : from);
+          burst(el, 3 + ((Math.random() * 6) | 0));
+        }, Math.max(0, t + k * rnd(45, 90)));
+      })(k);
+    }
+    setTimeout(function () {
+      el.classList.toggle('pw-x', to);
+      if (Math.random() < 0.7) burst(el, 4 + ((Math.random() * 6) | 0));
+      if (done) done(el);
+    }, Math.max(0, at));
+  }
+
+  var cycling = false;
+  window.addEventListener('ldc:powercycle', function () {
+    if (cycling) return;
+    cycling = true; charge = 0;
+    root.classList.add('pw-busy');
+    var parts = all(PARTS), shells = all(SHELLS);
+    parts.forEach(function (el) { glitch(el, false, true, rnd(120, 900)); });
+    shells.forEach(function (el) { glitch(el, false, true, rnd(950, 1150)); });
+    setTimeout(function () {
+      window.dispatchEvent(new Event('ldc:poweroff'));
+      var sb = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = sb;
+    }, 1200);
+    setTimeout(function () {
+      shells.forEach(function (el) { glitch(el, true, false, rnd(80, 260)); });
+      setTimeout(function () { window.dispatchEvent(new Event('ldc:poweron')); }, 250);
+      parts.forEach(function (el) {
+        glitch(el, true, false, rnd(380, 1250), function (e) {
+          if (!e.classList.contains('photo')) return;
+          e.classList.add('crt');
+          setTimeout(function () { e.classList.remove('crt'); }, 1500);
+        });
+      });
+    }, 1750);
+    setTimeout(function () {
+      all('.pw-x, .flick').forEach(function (el) { el.classList.remove('pw-x', 'flick'); });
+      root.classList.remove('pw-busy');
+      cycling = false;
+    }, 3400);
+  });
 })();

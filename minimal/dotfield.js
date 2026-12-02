@@ -206,7 +206,10 @@
 
   var powered = true, bootT = 0, BOOT = 1400, reveal = null, charge = 0;
   window.addEventListener('ldc:charge', function (e) { charge = e.detail || 0; });
-  window.addEventListener('ldc:poweroff', function () { powered = false; ctx.clearRect(0, 0, W, H); });
+  window.addEventListener('ldc:poweroff', function () {
+    if (cap && interactive) setInteractive(false);
+    powered = false; ctx.clearRect(0, 0, W, H);
+  });
   window.addEventListener('ldc:poweron', function () {
     seed();
     powered = true; bootT = performance.now();

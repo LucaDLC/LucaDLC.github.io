@@ -114,8 +114,10 @@ a{color:inherit; text-decoration:none;}
 .mono-mark{width:88px; height:88px; position:relative; flex:none; user-select:none; -webkit-user-select:none;}
 @media (min-width:901px){
   .main{position:relative;}
+  .photo{position:relative;}
   .mono-mark{position:absolute; top:28px; right:var(--gutter); width:clamp(120px,12vw,200px); height:clamp(120px,12vw,200px);}
-  .topbar .theme-btn{margin-right:auto;}
+  .topbar .theme-btn{order:-1; margin-left:-9px;}
+  .topbar .lang{margin-right:auto;}
 }
 .mg-canvas{position:absolute; inset:0; width:100%; height:100%;}
 .theme-btn{border:0; background:none; width:40px; height:40px; padding:0; cursor:pointer; position:relative; flex:none; color:var(--ink); -webkit-tap-highlight-color:transparent;
@@ -489,8 +491,8 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
   </main>
 </div>
 
-<script src="dotfield.js?v=50"></script>
-<script src="nodesphere.js?v=52"></script>
+<script src="dotfield.js?v=51"></script>
+<script src="nodesphere.js?v=53"></script>
 <script src="app.js?v=51"></script>
 <script src="i18n.js?v=52"></script>
 </body>
