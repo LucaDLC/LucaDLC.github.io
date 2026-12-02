@@ -42,7 +42,7 @@ var Site = (function () {
   var navBar = document.querySelector('.topbar');
   function fitNav() {
     if (!navBar || !navBar.querySelector('.subnav')) return;
-    navBar.classList.remove('stack');
+    navBar.classList.remove('stack', 'two');
     navBar.classList.add('measure');
     var cs = getComputedStyle(navBar), edge = navBar.getBoundingClientRect().right - parseFloat(cs.paddingRight), over = false;
     Array.prototype.forEach.call(navBar.children, function (el) {
@@ -51,6 +51,10 @@ var Site = (function () {
     });
     navBar.classList.remove('measure');
     navBar.classList.toggle('stack', over);
+    if (over && window.matchMedia('(max-width: 900px)').matches) {
+      var tops = Array.prototype.map.call(navBar.querySelectorAll('.subnav a'), function (a) { return Math.round(a.getBoundingClientRect().top); });
+      if (Math.max.apply(null, tops) > Math.min.apply(null, tops)) navBar.classList.add('two');
+    }
   }
   fitNav();
   window.addEventListener('resize', fitNav);

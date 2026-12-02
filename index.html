@@ -139,6 +139,7 @@ a{color:inherit; text-decoration:none;}
 @media (min-width:901px) and (max-width:1279px){
   .mono-mark{top:96px; width:110px; height:110px;}
   .topbar{padding-right:0;}
+  .topbar.stack .mono-mark{top:136px;}
 }
 .mg-canvas{position:absolute; inset:0; width:100%; height:100%;}
 .lang{display:flex; align-items:center; gap:2px; font:600 14px/1 var(--font-text); color:var(--muted);}
@@ -278,6 +279,7 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
 .topbar.measure{flex-wrap:nowrap;}
 .topbar.measure > *{flex-shrink:0; margin-left:0 !important;}
 .topbar.measure > .subnav{flex-wrap:nowrap;}
+.topbar.stack{flex-wrap:wrap;}
 .topbar.stack > .subnav{order:3; width:100%; margin-left:0; justify-content:center; flex-wrap:wrap; gap:0;}
 .topbar.stack .subnav a{padding:10px 7px;}
 .foot .tl{transition:none; text-underline-offset:.22em;}
@@ -332,6 +334,8 @@ html.from-white body::after{content:""; position:fixed; inset:0; z-index:2147483
     transition:opacity .22s ease, transform .35s var(--ease-out), visibility 0s;}
   .dock.open .d-cv{transform:translate(-50%,0);}
 }
+.topbar.stack.two > .subnav{display:grid; grid-template-columns:repeat(2,auto); justify-content:center; justify-items:center;}
+@media (min-width:901px){ .topbar.stack .subnav + .lang{margin-left:-6px;} .topbar.stack .theme-btn{margin-left:auto;} }
 </style>
 </head>
 <body>
@@ -532,7 +536,7 @@ html.from-white body::after{content:""; position:fixed; inset:0; z-index:2147483
 
 <script src="dotfield.js?v=52"></script>
 <script src="nodesphere.js?v=53"></script>
-<script src="app.js?v=52"></script>
+<script src="app.js?v=55"></script>
 <script src="i18n.js?v=52"></script>
 </body>
 </html>

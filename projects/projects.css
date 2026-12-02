@@ -242,6 +242,7 @@ button.bar{width:100%; font:inherit; color:inherit;}
 .topbar.measure{flex-wrap:nowrap;}
 .topbar.measure > *{flex-shrink:0; margin-left:0 !important;}
 .topbar.measure > .subnav{flex-wrap:nowrap;}
+.topbar.stack{flex-wrap:wrap;}
 .topbar.stack > .subnav{order:3; width:100%; margin-left:0; justify-content:center; flex-wrap:wrap; gap:0;}
 .topbar.stack .subnav a{padding:10px 7px;}
 
@@ -261,3 +262,5 @@ button.bar{width:100%; font:inherit; color:inherit;}
 @keyframes now-blink{65%{background:transparent;}}
 @media (prefers-reduced-motion: no-preference){ .ptl-now::after{animation:now-blink-txt 1.2s steps(1,end) infinite;} }
 @keyframes now-blink-txt{65%{color:transparent;}}
+.topbar.stack.two > .subnav{display:grid; grid-template-columns:repeat(2,auto); justify-content:center; justify-items:center;}
+@media (min-width:901px){ .topbar.stack .subnav + .lang{margin-left:-6px;} .topbar.stack .theme-btn{margin-left:auto;} }

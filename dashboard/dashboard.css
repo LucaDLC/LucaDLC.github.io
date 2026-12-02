@@ -268,6 +268,7 @@ button{font:inherit; color:inherit;}
 .topbar.measure{flex-wrap:nowrap;}
 .topbar.measure > *{flex-shrink:0; margin-left:0 !important;}
 .topbar.measure > .subnav{flex-wrap:nowrap;}
+.topbar.stack{flex-wrap:wrap;}
 .topbar.stack > .subnav{order:3; width:100%; margin-left:0; justify-content:center; flex-wrap:wrap; gap:0;}
 .topbar.stack .subnav a{padding:10px 7px;}
 
@@ -285,3 +286,5 @@ button{font:inherit; color:inherit;}
 .home .dot{text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.45em; text-decoration-color:transparent;}
 .home:hover .dot, .home:focus-visible .dot{text-decoration-color:var(--accent); animation:tl-blink 1s steps(1,end) infinite;}
 @media (prefers-reduced-motion: reduce){ .home:hover .dot, .home:focus-visible .dot{animation:none;} }
+.topbar.stack.two > .subnav{display:grid; grid-template-columns:repeat(2,auto); justify-content:center; justify-items:center;}
+@media (min-width:901px){ .topbar.stack .subnav + .lang{margin-left:-6px;} .topbar.stack .theme-btn{margin-left:auto;} }
