@@ -99,15 +99,32 @@
     var cv = document.getElementById('strip');
     if (!cv) return { paint: function () {}, cells: function () { return null; } };
     var ctx = cv.getContext('2d'), STEP = 9, SIZE = 7, ROWS = 8, cols = 0, cur = null, age = null, dpr = 1, timer = 0, visible = true;
+    var hist = [], gen = 0;
     function seed() {
       cur = new Uint8Array(cols * ROWS); age = new Uint8Array(cols * ROWS);
       for (var i = 0; i < cur.length; i++) cur[i] = Math.random() < 0.22 ? 1 : 0;
+      hist = []; gen = 0;
     }
+    function at(r, c) { return ((r + ROWS) % ROWS) * cols + ((c + cols) % cols); }
+    function soup() {
+      var r0 = (Math.random() * ROWS) | 0, c0 = (Math.random() * cols) | 0, h = Math.min(6, ROWS), w = 6;
+      for (var r = 0; r < h; r++) for (var c = 0; c < w; c++) { var i = at(r0 + r, c0 + c); cur[i] = Math.random() < 0.45 ? 1 : 0; age[i] = 0; }
+    }
+    function glider() {
+      var g = [[0, 1, 0], [0, 0, 1], [1, 1, 1]], fx = Math.random() < 0.5, fy = Math.random() < 0.5;
+      var r0 = (Math.random() * ROWS) | 0, c0 = (Math.random() * cols) | 0;
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+        var i = at(r0 + r, c0 + c);
+        cur[i] = g[fy ? 2 - r : r][fx ? 2 - c : c]; age[i] = 0;
+      }
+    }
+    function sig() { var h = 0; for (var i = 0; i < cur.length; i++) if (cur[i]) h = (h * 31 + i) | 0; return h; }
     function size() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       var w = cv.clientWidth, c = Math.max(8, Math.floor((w + STEP - SIZE) / STEP));
+      var r = Math.max(3, Math.floor((cv.clientHeight + STEP - SIZE) / STEP));
       cv.width = Math.round(w * dpr); cv.height = Math.round(cv.clientHeight * dpr);
-      if (c !== cols) { cols = c; seed(); }
+      if (c !== cols || r !== ROWS) { cols = c; ROWS = r; seed(); }
       paint();
     }
     function step() {
@@ -124,6 +141,12 @@
       }
       cur = nxt;
       if (pop < cols * ROWS * 0.04) for (var k = 0; k < cur.length; k++) if (Math.random() < 0.12) cur[k] = 1;
+      gen++;
+      var h = sig();
+      if (hist.indexOf(h) >= 0) soup();
+      hist.push(h);
+      if (hist.length > 6) hist.shift();
+      if (gen % 28 === 0) glider();
     }
     function paint() {
       var ink = css('--ink'), acc = css('--accent'), dim = css('--cell');
@@ -173,7 +196,7 @@
     var label = document.getElementById('psLabel');
     if (label) label.textContent = root.getAttribute('lang') === 'en' ? 'Charging…' : 'In carica…';
 
-    all('.wrap main > *, .foot > *, .power').forEach(function (el) {
+    all('.id > *, .sheet > section, .pair > section, .foot > *').forEach(function (el) {
       var at = rnd(350, 1050), flips = 2 + ((Math.random() * 3) | 0);
       for (var k = 0; k < flips; k++) {
         (function (k) { setTimeout(function () { el.classList.toggle('off', k % 2 === 0); }, at - (flips - k) * rnd(50, 80)); })(k);
@@ -184,6 +207,13 @@
     surge(function () { window.location.href = href; });
   }
   all('#powerUp, .to-full').forEach(function (a) { a.addEventListener('click', powerUp); });
+
+  all('details[name]').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      all('details[name="' + d.getAttribute('name') + '"]').forEach(function (o) { if (o !== d && o.open) o.open = false; });
+    });
+  });
 
   function surge(done) {
     var info = strip.cells();
