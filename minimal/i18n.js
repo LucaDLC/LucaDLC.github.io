@@ -25,7 +25,7 @@
     lab_edu: 'Education',
     uni: 'University of Turin',
     ongoing: 'ongoing',
-    ed0: 'Track: Machine Learning and Artificial Intelligence.',
+    ed0: 'Specialization: Machine Learning.',
     e1: 'BSc in Computer Science',
     e2: 'Diploma in Computer Science & Telecommunications',
     ed1: 'Thesis: Training of a supervised learning model to identify, analyze and understand anomalies in business processes, in order to mitigate them and optimize existing processes, increasing their efficiency.',
