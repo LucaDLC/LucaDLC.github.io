@@ -126,13 +126,6 @@ details[open] .more{animation:lowfps .5s steps(3,end) both;}
 .foot .links a:hover{text-decoration-color:var(--accent);}
 
 .tools{margin:2px 0 8px !important; font:700 12px/1.6 var(--font-dot); letter-spacing:.04em; color:var(--muted);}
-.steps{list-style:none; margin:4px 0 8px; padding:0;}
-.steps li{padding:2px 0;}
-.steps .q{color:var(--muted); font-variant-numeric:tabular-nums;}
-.stats{display:flex; flex-wrap:wrap; gap:14px 26px; margin:34px 0 0;}
-.stats div{display:flex; flex-direction:column; gap:2px;}
-.stats dt{font-size:24px; line-height:1; color:var(--ink);}
-.stats dd{margin:0; font-size:13px; color:var(--muted);}
 .psbtn{gap:8px;} .psbtn .lbl{display:none;} .psbtn .ar{display:inline; transition:transform .25s steps(3,end);}
 .psbtn:hover .ar, .psbtn:focus-visible .ar{transform:translateX(3px);}
 .psbtn.charging .lbl{display:inline-grid;} .psbtn.charging .ar{display:none;} .status .psbtn.charging .ps{display:inline;}
@@ -201,10 +194,19 @@ details[open] .more{animation:lowfps .5s steps(3,end) both;}
     <canvas class="strip rv" id="strip" aria-hidden="true"></canvas>
 
     <blockquote class="motto rv"><span class="bit on" aria-hidden="true"></span><p data-k="quote">«Che si tratti di un fallimento o di un successo, imparerai sempre qualcosa che ti aiuterà a salire di livello.»</p></blockquote>
-    <dl class="stats rv"><div><dt class="dot">4+</dt><dd><span data-en="years of work">anni di lavoro</span></dd></div><div><dt class="dot">6</dt><dd><span data-en="roles">ruoli</span></dd></div><div><dt class="dot">12</dt><dd><span data-en="projects">progetti</span></dd></div><div><dt class="dot">4</dt><dd><span data-en="sidequests">sidequest</span></dd></div><div><dt class="dot">2</dt><dd><span data-en="cities">città</span></dd></div></dl>
 
     </div>
     <div class="sheet">
+    <section aria-labelledby="h-edu">
+      <h2 id="h-edu" data-k="lab_edu">Formazione</h2>
+      <ol class="rows" reversed>
+        <li class="row now rv"><details name="edu"><summary><span class="bit on" aria-hidden="true"></span><span class="when"><span>2026 — <span data-k="ongoing">in corso</span></span></span><span class="what"><span class="role">MSc in Computer Science</span><span class="at"><span>IT University of Copenhagen</span></span></span></summary><div class="more"><p data-k="ed0">Percorso: Machine Learning e Intelligenza Artificiale.</p><p class="link"><a class="tl" href="https://en.itu.dk/" target="_blank" rel="noopener">IT University of Copenhagen</a> <span aria-hidden="true">↗</span></p></div></details></li>
+        <li class="row rv"><details name="edu"><summary><span class="bit" aria-hidden="true"></span><span class="when">2020 — 2025</span><span class="what"><span class="role" data-k="e1">Laurea Triennale in Informatica</span><span class="at"><span data-k="uni">Università di Torino</span></span></span></summary><div class="more"><p data-k="ed1">Tesi: addestramento di un modello di apprendimento supervisionato per identificare, analizzare e comprendere le anomalie nei processi aziendali, così da mitigarle e ottimizzare i processi esistenti aumentandone l'efficienza.</p><p data-k="ed1b">Progetto Paket: in collaborazione con la Croce Rossa Italiana (sede di Asti), sistema di gestione pacchi alimentari per ridurre ogni tipo di spreco, regolarizzare le dosi distribuite e semplificare il lavoro degli operatori in distribuzione e degli amministratori nella gestione burocratica.</p><p class="link"><a class="tl" href="https://www.unito.it" target="_blank" rel="noopener" data-k="uni">Università di Torino</a> <span aria-hidden="true">↗</span></p></div></details></li>
+        <li class="row rv"><details name="edu"><summary><span class="bit" aria-hidden="true"></span><span class="when">2015 — 2020</span><span class="what"><span class="role" data-k="e2">Diploma in Informatica e Telecomunicazioni</span><span class="at"><span>I.T.I.S. A. Artom, Asti</span></span></span></summary><div class="more"><p data-k="ed2">Progetto di ricerca finale: dispositivi indossabili e portatili per migliorare la qualità della vita tramite Personal Area Network, con focus su applicazioni sanitarie (ECG, monitoraggio della salute).</p><p class="link"><a class="tl" href="https://www.itisartom.edu.it/" target="_blank" rel="noopener">I.T.I.S. A. Artom, Asti</a> <span aria-hidden="true">↗</span></p></div></details></li>
+      </ol>
+    </section>
+
+
     <section aria-labelledby="h-exp">
       <h2 id="h-exp" data-k="lab_exp">Esperienza</h2>
       <ol class="rows" reversed>
@@ -217,6 +219,7 @@ details[open] .more{animation:lowfps .5s steps(3,end) both;}
         <li class="row rv"><details name="exp"><summary><span class="bit" aria-hidden="true"></span><span class="when">04/20 — 05/21</span><span class="what"><span class="role" data-k="r5">Social Media Manager</span><span class="at"> · <span>Perrone Informatica</span></span></span></summary><div class="more"><p data-k="rd5">Progettazione e realizzazione del sito web aziendale e gestione della presenza social, con editing di contenuti video e foto e definizione della brand identity per rafforzare la reputazione online dell'azienda.</p><p class="tools">Web · Photoshop · Sony Vegas · Social Media</p><p class="link"><a class="tl" href="https://perroneinformatica.com/" target="_blank" rel="noopener">Perrone Informatica</a> <span aria-hidden="true">↗</span></p></div></details></li>
       </ol>
     </section>
+
 
     <section aria-labelledby="h-proj">
       <h2 id="h-proj" data-en="Projects">Progetti</h2>
@@ -236,24 +239,6 @@ details[open] .more{animation:lowfps .5s steps(3,end) both;}
       </ol>
     </section>
 
-    <section aria-labelledby="h-edu">
-      <h2 id="h-edu" data-k="lab_edu">Formazione</h2>
-      <ol class="rows" reversed>
-        <li class="row now rv"><details name="edu"><summary><span class="bit on" aria-hidden="true"></span><span class="when"><span>2026 — <span data-k="ongoing">in corso</span></span></span><span class="what"><span class="role">MSc in Computer Science</span><span class="at"><span>IT University of Copenhagen</span></span></span></summary><div class="more"><p data-k="ed0">Percorso: Machine Learning e Intelligenza Artificiale.</p><p class="link"><a class="tl" href="https://en.itu.dk/" target="_blank" rel="noopener">IT University of Copenhagen</a> <span aria-hidden="true">↗</span></p></div></details></li>
-        <li class="row rv"><details name="edu"><summary><span class="bit" aria-hidden="true"></span><span class="when">2020 — 2025</span><span class="what"><span class="role" data-k="e1">Laurea Triennale in Informatica</span><span class="at"><span data-k="uni">Università di Torino</span></span></span></summary><div class="more"><p data-k="ed1">Tesi: addestramento di un modello di apprendimento supervisionato per identificare, analizzare e comprendere le anomalie nei processi aziendali, così da mitigarle e ottimizzare i processi esistenti aumentandone l'efficienza.</p><p data-k="ed1b">Progetto Paket: in collaborazione con la Croce Rossa Italiana (sede di Asti), sistema di gestione pacchi alimentari per ridurre ogni tipo di spreco, regolarizzare le dosi distribuite e semplificare il lavoro degli operatori in distribuzione e degli amministratori nella gestione burocratica.</p><p class="link"><a class="tl" href="https://www.unito.it" target="_blank" rel="noopener" data-k="uni">Università di Torino</a> <span aria-hidden="true">↗</span></p></div></details></li>
-        <li class="row rv"><details name="edu"><summary><span class="bit" aria-hidden="true"></span><span class="when">2015 — 2020</span><span class="what"><span class="role" data-k="e2">Diploma in Informatica e Telecomunicazioni</span><span class="at"><span>I.T.I.S. A. Artom, Asti</span></span></span></summary><div class="more"><p data-k="ed2">Progetto di ricerca finale: dispositivi indossabili e portatili per migliorare la qualità della vita tramite Personal Area Network, con focus su applicazioni sanitarie (ECG, monitoraggio della salute).</p><p class="link"><a class="tl" href="https://www.itisartom.edu.it/" target="_blank" rel="noopener">I.T.I.S. A. Artom, Asti</a> <span aria-hidden="true">↗</span></p></div></details></li>
-      </ol>
-    </section>
-
-    <section aria-labelledby="h-quest">
-      <h2 id="h-quest" data-en="Sidequests">Sidequest</h2>
-      <ol class="rows" reversed>
-        <li class="row now rv"><details name="quest"><summary><span class="bit on" aria-hidden="true"></span><span class="when">08/24 — <span data-en="now">oggi</span></span><span class="what"><span class="role"><span data-en="Fashion">Moda</span></span><span class="at"> · <span data-en="3 shoots">3 shooting</span></span></span></summary><div class="more"><p data-en="The sidequest furthest from code: working as a model, alongside my studies and tech career. Another way of standing in front of a lens, with discipline, self-care and teamwork on set.">La sidequest più lontana dal codice: lavoro da modello, in parallelo allo studio e alla carriera tech. Un altro modo di stare davanti a un obiettivo, con disciplina, cura di sé e lavoro di squadra sul set.</p><ul class="steps"><li>Leone Apparel <span class="q">08/24</span></li><li>Leone Apparel <span class="q">01/25</span></li><li>QC Terme <span class="q">06/26</span></li></ul></div></details></li>
-        <li class="row now rv"><details name="quest"><summary><span class="bit on" aria-hidden="true"></span><span class="when">09/19 — <span data-en="now">oggi</span></span><span class="what"><span class="role"><span>Bodybuilding</span></span><span class="at"> · <span data-en="since 2019">dal 2019</span></span></span></summary><div class="more"><p data-en="Weight training started in September 2019. Stopped from March 2020 because of Covid, picked up again in September 2021 and carried on every month since, without a break.">Allenamento con i pesi iniziato a settembre 2019. Fermo da marzo 2020 per il Covid, ripreso a settembre 2021 e da allora portato avanti ogni mese, senza interruzioni.</p><ul class="steps"><li>09/19 — 02/20</li><li><span data-en="Covid break">Pausa Covid</span> <span class="q">03/20 — 08/21</span></li><li>09/21 — <span data-en="now">oggi</span></li></ul></div></details></li>
-        <li class="row now rv"><details name="quest"><summary><span class="bit on" aria-hidden="true"></span><span class="when">05/25 — <span data-en="now">oggi</span></span><span class="what"><span class="role"><span data-en="Writing">Scrittura</span></span><span class="at"> · <span data-en="1 book">1 libro</span></span></span></summary><div class="more"><p data-en="A book, with a title still to be chosen. First the themes to explore, then the world and its characters, and finally the manuscript.">Un libro, con un titolo ancora da scegliere. Prima i temi da esplorare, poi il mondo e i personaggi, infine il manoscritto.</p><ul class="steps"><li><span data-en="A book · working title">Un libro · titolo provvisorio</span> <span class="q">05/25 —</span></li></ul></div></details></li>
-        <li class="row now rv"><details name="quest"><summary><span class="bit on" aria-hidden="true"></span><span class="when">10/24 — <span data-en="now">oggi</span></span><span class="what"><span class="role"><span>Modding</span></span><span class="at"> · <span data-en="2 mods">2 mod</span></span></span></summary><div class="more"><p data-en="Mods for The Binding of Isaac, written in Lua. Shattered Symbols adds items, trinkets and consumables, with their textures; The Stars Align tells you when the Planetarium shows up.">Mod per The Binding of Isaac scritte in Lua. Shattered Symbols aggiunge oggetti, trinket e consumabili, con le loro texture; The Stars Align avvisa quando compare il Planetarium.</p><ul class="steps"><li>Shattered Symbols <span class="q">10/24 —</span></li><li>The Stars Align <span class="q">10/24</span></li></ul></div></details></li>
-      </ol>
-    </section>
 
     <div class="pair">
     <section aria-labelledby="h-skill">
