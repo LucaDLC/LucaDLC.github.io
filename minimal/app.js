@@ -193,6 +193,7 @@
 
     var segs = all('.batt i');
     segs.forEach(function (s, i) { setTimeout(function () { s.classList.add('full'); }, 90 + i * 140); });
+    this.classList.add('charging');
     var label = document.getElementById('psLabel');
     if (label) label.textContent = root.getAttribute('lang') === 'en' ? 'Charging…' : 'In carica…';
 
@@ -279,6 +280,9 @@
     busy = false;
     all('.off').forEach(function (el) { el.classList.remove('off'); });
     all('.batt i.full').forEach(function (el) { el.classList.remove('full'); });
+    all('.psbtn.charging').forEach(function (el) { el.classList.remove('charging'); });
+    var lb = document.getElementById('psLabel');
+    if (lb) lb.textContent = root.getAttribute('lang') === 'en' ? 'Power saving' : 'Risparmio energetico';
     all('.surge, .veil').forEach(function (el) { el.remove(); });
   });
 })();
