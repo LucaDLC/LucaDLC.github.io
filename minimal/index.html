@@ -129,7 +129,7 @@ details[open] .more{animation:lowfps .5s steps(3,end) both;}
 .psbtn{gap:8px;} .psbtn .lbl{display:none;} .psbtn .ar{display:inline; transition:transform .25s steps(3,end);}
 .psbtn:hover .ar, .psbtn:focus-visible .ar{transform:translateX(3px);}
 .psbtn.charging .lbl{display:inline-grid;} .psbtn.charging .ar{display:none;} .status .psbtn.charging .ps{display:inline;}
-.jump{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 14px; margin:20px 0 0;}
+.jump{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0 14px; margin:20px 0 0;}
 .jump a{display:flex; flex-direction:column; gap:6px; padding:12px 0 6px; border-top:1px solid var(--line); text-decoration:none; color:inherit;}
 .jump b{font:700 24px/1 var(--font-dot); color:var(--ink);}
 .jump span{font-size:13px; line-height:1.35; color:var(--muted);}
@@ -157,8 +157,11 @@ h2{scroll-margin-top:24px;}
   .id .strip{height:106px;}
   .pair .skills dt:first-child, .pair .details > div:first-child dt{margin-top:0;}
 }
+@media (max-width:999px){
+  .pair > section:last-child{min-height:calc(100vh - 120px); min-height:calc(100svh - 120px);}
+}
 @media (max-width:600px){
-  .jump{grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px;}
+  .jump{grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 16px;}
   .status{gap:10px;}
   .status .ps{display:none;}
   .psbtn{gap:8px;} .psbtn .lbl{display:none;} .psbtn .ar{display:inline;}
@@ -200,7 +203,7 @@ h2{scroll-margin-top:24px;}
     <p class="bio rv" data-k="bio">Dalla tesi triennale, un modello di Machine Learning supervisionato per il rilevamento di anomalie aziendali, alle infrastrutture e alla sicurezza. Costruisco soluzioni innovative ad alto impatto, simpatizzante dei settori Healthcare &amp; Fitness.</p>
 
     <canvas class="strip rv" id="strip" aria-hidden="true"></canvas>
-    <nav class="jump rv" aria-label="Sezioni"><a href="#h-edu"><b>3</b><span data-en="degrees">titoli di studio</span></a><a href="#h-exp"><b>6</b><span data-en="work roles">ruoli di lavoro</span></a><a href="#h-proj"><b>12</b><span data-en="projects">progetti</span></a><a href="#h-skill"><b>7</b><span data-en="skill areas · 2 languages">aree di competenza · 2 lingue</span></a></nav>
+    <nav class="jump rv" aria-label="Sezioni"><a href="#h-edu"><b>3</b><span data-en="degrees">titoli di studio</span></a><a href="#h-exp"><b>6</b><span data-en="work roles">ruoli di lavoro</span></a><a href="#h-proj"><b>12</b><span data-en="projects">progetti</span></a><a href="#h-skill"><b>7</b><span data-en="skill areas">aree di competenza</span></a><a href="#h-det"><b>2</b><span data-en="countries and languages">paesi e lingue</span></a></nav>
 
     <blockquote class="motto rv"><span class="bit on" aria-hidden="true"></span><p data-k="quote">«Che si tratti di un fallimento o di un successo, imparerai sempre qualcosa che ti aiuterà a salire di livello.»</p></blockquote>
 
