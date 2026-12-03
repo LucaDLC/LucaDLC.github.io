@@ -32,14 +32,16 @@
       W = window.innerWidth; H = window.innerHeight;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       var r = wrap.getBoundingClientRect(), cs = getComputedStyle(wrap);
-      var L = r.left + parseFloat(cs.paddingLeft), R = r.right - parseFloat(cs.paddingRight);
+      var inL = r.left + parseFloat(cs.paddingLeft), inR = r.right - parseFloat(cs.paddingRight);
+      var L = Math.max(r.left + 16, Math.min(inL, 28)), R = Math.min(r.right - 16, Math.max(inR, W - 28));
+      var band = Math.max(24, Math.min(160, L * 0.7));
       var cols = Math.ceil(W / STEP) + 1, rows = Math.ceil(H / STEP) + 1, ox = Math.round((W - (cols * STEP - (STEP - SIZE))) / 2);
       cells = [];
       for (var y = 0; y < rows; y++) for (var c = 0; c < cols; c++) {
         var x = ox + c * STEP, mid = x + SIZE / 2;
         var d = mid < L ? L - mid : mid > R ? mid - R : -1;
         if (d < 0) continue;
-        var f = Math.max(0, Math.min(1, (d - 6) / 180));
+        var f = Math.max(0, Math.min(1, (d - 4) / band));
         if (!f || Math.random() > 0.12 + 0.6 * f) continue;
         cells.push({ x: x, y: y * STEP, a: (0.35 + Math.random() * 0.65) * f, lit: 0 });
       }
