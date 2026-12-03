@@ -352,8 +352,9 @@ var Site = (function () {
   function placeGraph() {
     var cv = $('canvas', qd);
     qd.classList.remove('g-top');
+    if (life) { life.top = !deskMQ.matches; life.redraw(); }
     if (!cv || !deskMQ.matches) return;
-    var Q = qd.getBoundingClientRect(), S = cv.offsetWidth, pad = 12, boxes = [];
+    var Q = qd.getBoundingClientRect(), S = 160, pad = 12, boxes = [];
     $$('.badge, h3, .desc, .facts > div, .obj > li', qd).forEach(function (el) {
       var rects;
       if (el.matches('h3, .desc')) { var rg = document.createRange(); rg.selectNodeContents(el); rects = Array.prototype.slice.call(rg.getClientRects()); }
@@ -370,6 +371,7 @@ var Site = (function () {
       return a;
     }
     if (cost(Q.right - S, Q.bottom - S) > 0) qd.classList.add('g-top');
+    if (life) { life.top = qd.classList.contains('g-top'); life.redraw(); }
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeGraph);
 
@@ -380,34 +382,38 @@ var Site = (function () {
     cv.width = w * dpr; cv.height = w * dpr;
     var c = cv.getContext('2d'), s = seed >>> 0;
     function rnd() { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
-    var N = 18, EDGES = 20, GROW = 450, FADE = 550, MIN_ARC = 0.35, MAX_ARC = 1.7;
-    var cx = w / 2, cy = w / 2, R = w * 0.38, k = Math.max(1, Math.sqrt(w / 56));
-    var tilt = 0.3 + rnd() * 0.3, ang = rnd() * Math.PI * 2;
-    var nodes = [], off = 2 / N, inc = Math.PI * (3 - Math.sqrt(5));
-    for (var i = 0; i < N; i++) {
-      var y = i * off - 1 + off / 2, rr = Math.sqrt(Math.max(0, 1 - y * y)), phi = i * inc;
-      var acc = rnd() < 0.45, l0 = acc && rnd() < 0.5 ? 1 : 0;
-      nodes.push({ x: Math.cos(phi) * rr, y: y, z: Math.sin(phi) * rr, acc: acc, lit: l0, target: l0, nextFlip: 0 });
+    // Nodes live in corner space: r = distance from the corner, th = angle between the two box edges.
+    var N = 32, EDGES = 30, GROW = 450, FADE = 550, REACH = w * 1.02, k = 1.4;
+    var nodes = [{ r: 0, th: Math.PI / 4, acc: true, lit: 1, target: 1, nextFlip: 0, ph: 0, amp: 0 }];
+    for (var i = 1; i < N; i++) {
+      var acc = rnd() < 0.4, l0 = acc && rnd() < 0.5 ? 1 : 0;
+      nodes.push({ r: w * (0.07 + 0.9 * Math.pow(rnd(), 1.25)), th: 0.08 + rnd() * (Math.PI / 2 - 0.16),
+        acc: acc, lit: l0, target: l0, nextFlip: 0, ph: rnd() * Math.PI * 2, amp: 1.5 + rnd() * 2.5 });
+    }
+    function fade(r) { var f = 1 - r / REACH; return f <= 0 ? 0 : Math.pow(f, 1.4); }
+    function pos(n, t) {
+      var wob = n.amp * Math.sin(t * 0.0009 + n.ph), u = n.r * Math.cos(n.th) + wob, v = n.r * Math.sin(n.th) + wob * 0.6;
+      return { x: w - u, y: st.top ? v : w - v, r: Math.hypot(u, v) };
     }
     var edges = [], nextSpawn = 0;
     function linked(a, b) {
       return edges.some(function (e) { return (e.a === a && e.b === b) || (e.a === b && e.b === a); });
     }
     function spawn(t, mature) {
-      for (var tries = 0; tries < 12; tries++) {
-        var a = (rnd() * N) | 0, b = (rnd() * N) | 0;
-        if (a === b || linked(a, b)) continue;
-        var A = nodes[a], B = nodes[b];
-        var th = Math.acos(Math.max(-1, Math.min(1, A.x * B.x + A.y * B.y + A.z * B.z)));
-        if (th < MIN_ARC || th > MAX_ARC) continue;
+      for (var tries = 0; tries < 16; tries++) {
+        var b = 1 + ((rnd() * (N - 1)) | 0), B = nodes[b], near = [];
+        nodes.forEach(function (A, a) {
+          if (A.r >= B.r) return;
+          var d = Math.hypot(A.r * Math.cos(A.th) - B.r * Math.cos(B.th), A.r * Math.sin(A.th) - B.r * Math.sin(B.th));
+          if (d > w * 0.08 && d < w * 0.42) near.push(a);
+        });
+        if (!near.length) continue;
+        var a = near[(rnd() * near.length) | 0];
+        if (linked(a, b)) continue;
         var lf = 2500 + rnd() * 4500;
-        edges.push({ a: a, b: b, th: th, life: lf, t0: mature ? t - GROW - rnd() * lf * 0.9 : t });
+        edges.push({ a: a, b: b, life: lf, t0: mature ? t - GROW - rnd() * lf * 0.9 : t });
         return;
       }
-    }
-    function slerp(A, B, th, u) {
-      var sn = Math.sin(th), wa = Math.sin((1 - u) * th) / sn, wb = Math.sin(u * th) / sn;
-      return [A.x * wa + B.x * wb, A.y * wa + B.y * wb, A.z * wa + B.z * wb];
     }
     function ease(x) { return x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3); }
     function mix(a, b, t) {
@@ -425,20 +431,21 @@ var Site = (function () {
       var m = str.match(/(\d+(?:\.\d+)?)/g) || [0, 0, 0];
       return [+m[0], +m[1], +m[2]];
     }
-    var HOLD = 1000, REWIND = 450, CLEAR = 350, RING_STAY = 1000, RING_FADE = 450;
+    var HOLD = 1000, REWIND = 450, CLEAR = 350, RING_STAY = 1000, RING_FADE = 450, ARC = w * 0.45;
     var egg = { state: 'idle', p: 0, t: 0 }, arcAlpha = 1, ringAlpha = 0;
     var st = {
-      raf: 0, last: 0,
+      raf: 0, last: 0, top: false,
       hit: function (x, y) {
         var r = cv.getBoundingClientRect();
-        return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= r.width * 0.47;
+        return Math.hypot(x - r.right, y - (st.top ? r.top : r.bottom)) <= r.width * 0.45;
       },
       press: function () {
         if (egg.state !== 'idle' && egg.state !== 'rewinding') return false;
         egg.state = 'holding';
         return true;
       },
-      release: function () { if (egg.state === 'holding') egg.state = 'rewinding'; }
+      release: function () { if (egg.state === 'holding') egg.state = 'rewinding'; },
+      redraw: function () { if (Site.reduce) draw(performance.now()); }
     };
     life = st;
     function stepEgg(t, dt) {
@@ -462,50 +469,46 @@ var Site = (function () {
     for (var e0 = 0; e0 < EDGES; e0++) spawn(now0, true);
     function draw(t) {
       var ink = cssv('--ink'), accent = cssv('--accent');
-      var ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), stl = Math.sin(tilt);
-      function project(x0, y0, z0) {
-        var x = x0 * ca + z0 * sa, z = -x0 * sa + z0 * ca;
-        return { sx: cx + x * R, sy: cy + (y0 * ct - z * stl) * R, depth: y0 * stl + z * ct };
-      }
+      var P = nodes.map(function (n) { return pos(n, t); });
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, w);
-      c.strokeStyle = ink; c.lineWidth = 0.8 * k; c.lineCap = 'butt';
+      c.strokeStyle = ink; c.lineWidth = 0.8 * k; c.lineCap = 'round';
       edges.forEach(function (ed) {
         var age = t - ed.t0, u1 = ease(age / GROW), u0 = ease((age - GROW - ed.life) / FADE);
         if (u1 <= u0) return;
-        var A = nodes[ed.a], B = nodes[ed.b], steps = Math.max(4, Math.ceil(ed.th / 0.1 * (u1 - u0))), prev = null;
+        var A = P[ed.a], B = P[ed.b], steps = 6, prev = null;
         for (var j = 0; j <= steps; j++) {
-          var v = slerp(A, B, ed.th, u0 + (u1 - u0) * j / steps), q = project(v[0], v[1], v[2]);
+          var u = u0 + (u1 - u0) * j / steps, q = { x: A.x + (B.x - A.x) * u, y: A.y + (B.y - A.y) * u };
+          q.r = Math.hypot(w - q.x, st.top ? q.y : w - q.y);
           if (prev) {
-            c.globalAlpha = (0.22 + 0.48 * ((prev.depth + q.depth) / 2 + 1) / 2) * arcAlpha;
-            c.beginPath(); c.moveTo(prev.sx, prev.sy); c.lineTo(q.sx, q.sy); c.stroke();
+            c.globalAlpha = 0.8 * fade((prev.r + q.r) / 2) * arcAlpha;
+            c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(q.x, q.y); c.stroke();
           }
           prev = q;
         }
       });
-      nodes.map(function (n) { var p = project(n.x, n.y, n.z); p.n = n; return p; })
-        .sort(function (a, b) { return a.depth - b.depth; })
-        .forEach(function (p) {
-          var f = (p.depth + 1) / 2;
-          c.fillStyle = p.n.acc ? mix(ink, accent, p.n.lit) : ink;
-          c.globalAlpha = 0.55 + 0.45 * f;
-          c.beginPath(); c.arc(p.sx, p.sy, (1 + 2 * f + (p.n.acc ? p.n.lit * 0.8 : 0)) * k, 0, 7); c.fill();
-        });
-      c.save();
-      c.lineWidth = 0.75; c.setLineDash([3, 3]); c.lineDashOffset = -t * 0.012;
-      c.strokeStyle = ink; c.globalAlpha = 0.6;
-      c.beginPath(); c.arc(cx, cy, w * 0.46, 0, Math.PI * 2); c.stroke();
+      nodes.forEach(function (n, i) {
+        var p = P[i], f = fade(p.r);
+        if (f <= 0.01) return;
+        c.fillStyle = n.acc ? mix(ink, accent, n.lit) : ink;
+        c.globalAlpha = Math.min(1, 0.25 + f);
+        c.beginPath(); c.arc(p.x, p.y, (0.7 + 1.5 * f + (n.acc ? n.lit * 0.7 : 0)) * k, 0, 7); c.fill();
+      });
       if (egg.p > 0 && ringAlpha > 0) {
-        c.strokeStyle = accent; c.globalAlpha = ringAlpha; c.lineWidth = 1;
-        c.beginPath(); c.arc(cx, cy, w * 0.46, -Math.PI / 2, -Math.PI / 2 + egg.p * Math.PI * 2); c.stroke();
+        var y0 = st.top ? 0 : w, a0 = st.top ? Math.PI / 2 : -Math.PI / 2, dir = st.top ? 1 : -1;
+        c.save();
+        c.lineWidth = 0.75; c.setLineDash([3, 3]); c.lineDashOffset = -t * 0.012;
+        c.strokeStyle = ink; c.globalAlpha = 0.5 * ringAlpha;
+        c.beginPath(); c.arc(w, y0, ARC, a0, Math.PI, !st.top); c.stroke();
+        c.setLineDash([]); c.strokeStyle = accent; c.globalAlpha = ringAlpha; c.lineWidth = 1;
+        c.beginPath(); c.arc(w, y0, ARC, a0, a0 + dir * egg.p * Math.PI / 2, !st.top); c.stroke();
+        c.restore();
       }
-      c.restore();
       c.globalAlpha = 1;
     }
     function loop(t) {
       var dt = st.last ? t - st.last : 0;
       st.last = t;
-      ang += dt * 0.0006;
       nodes.forEach(function (nd) {
         if (!nd.acc) return;
         if (t >= nd.nextFlip) { nd.target = nd.nextFlip === 0 ? nd.target : 1 - nd.target; nd.nextFlip = t + 700 + Math.random() * 1600; }

@@ -189,7 +189,7 @@ button{font:inherit; color:inherit;}
 .obj li.solo{align-items:center; text-align:center;}
 .obj li.solo .bv{font-weight:600; font-size:20px; line-height:1.2;}
 .obj li.off .bt, .obj li.off .bv{color:var(--muted);}
-.qd canvas{position:absolute; right:0; bottom:0; width:160px; height:160px; opacity:.9; pointer-events:none;}
+.qd canvas{position:absolute; right:0; bottom:0; width:260px; height:260px; pointer-events:none;}
 .g-spacer{display:none;}
 @media (min-width:901px){
   .qd.g-top canvas{top:0; bottom:auto;}
@@ -237,7 +237,7 @@ button{font:inherit; color:inherit;}
   .qlist li{flex:1 0 13rem;}
   .gallery{grid-template-columns:repeat(3,minmax(0,1fr));}
   .qd .head{min-height:96px; padding-right:112px; align-items:flex-start;}
-  .qd canvas{top:20px; right:16px; bottom:auto; width:96px; height:96px; opacity:1;}
+  .qd canvas{top:0; right:0; bottom:auto; width:200px; height:200px;}
 }
 @media (max-width:600px){
   .qd{padding:24px 20px;}
