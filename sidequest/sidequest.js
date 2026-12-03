@@ -383,29 +383,36 @@ var Site = (function () {
     var c = cv.getContext('2d'), s = seed >>> 0;
     function rnd() { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
     // Nodes live in corner space: r = distance from the corner, th = angle between the two box edges.
-    var N = 32, EDGES = 30, GROW = 450, FADE = 550, REACH = w * 1.02, k = 1.4;
-    var nodes = [{ r: 0, th: Math.PI / 4, acc: true, lit: 1, target: 1, nextFlip: 0, ph: 0, amp: 0 }];
-    for (var i = 1; i < N; i++) {
+    var EDGES = 26, GROW = 450, FADE = 550, REACH = w * 1.02, k = 1.4, GAP = w * 0.095, EDGE_PAD = 10, MAX_DEG = 3;
+    // Even spread: random points over the quarter disc, each kept only if no other node sits within GAP,
+    // and kept less often the farther it is, so the field thins out on its own instead of piling up in the corner.
+    var nodes = [{ r: 0, th: Math.PI / 4, u: 0, v: 0, acc: true, lit: 1, target: 1, nextFlip: 0, ph: 0, amp: 0 }];
+    for (var tries = 0; tries < 900 && nodes.length < 40; tries++) {
+      var r = w * 0.95 * Math.sqrt(rnd()), th = rnd() * Math.PI / 2, u = r * Math.cos(th), v = r * Math.sin(th);
+      if (u < EDGE_PAD || v < EDGE_PAD || rnd() > 1 - 0.6 * r / w) continue;
+      if (nodes.some(function (n) { return Math.hypot(n.u - u, n.v - v) < GAP; })) continue;
       var acc = rnd() < 0.4, l0 = acc && rnd() < 0.5 ? 1 : 0;
-      nodes.push({ r: w * (0.07 + 0.9 * Math.pow(rnd(), 1.25)), th: 0.08 + rnd() * (Math.PI / 2 - 0.16),
-        acc: acc, lit: l0, target: l0, nextFlip: 0, ph: rnd() * Math.PI * 2, amp: 1.5 + rnd() * 2.5 });
+      nodes.push({ r: r, th: th, u: u, v: v, acc: acc, lit: l0, target: l0, nextFlip: 0, ph: rnd() * Math.PI * 2, amp: 1 + rnd() * 2 });
     }
+    var N = nodes.length;
     function fade(r) { var f = 1 - r / REACH; return f <= 0 ? 0 : Math.pow(f, 1.4); }
     function pos(n, t) {
-      var wob = n.amp * Math.sin(t * 0.0009 + n.ph), u = n.r * Math.cos(n.th) + wob, v = n.r * Math.sin(n.th) + wob * 0.6;
+      var wob = n.amp * Math.sin(t * 0.0009 + n.ph), u = n.u + wob, v = n.v + wob * 0.6;
       return { x: w - u, y: st.top ? v : w - v, r: Math.hypot(u, v) };
     }
     var edges = [], nextSpawn = 0;
     function linked(a, b) {
       return edges.some(function (e) { return (e.a === a && e.b === b) || (e.a === b && e.b === a); });
     }
+    function degree(n) { return edges.filter(function (e) { return e.a === n || e.b === n; }).length; }
     function spawn(t, mature) {
       for (var tries = 0; tries < 16; tries++) {
         var b = 1 + ((rnd() * (N - 1)) | 0), B = nodes[b], near = [];
+        if (degree(b) >= MAX_DEG) continue;
         nodes.forEach(function (A, a) {
-          if (A.r >= B.r) return;
-          var d = Math.hypot(A.r * Math.cos(A.th) - B.r * Math.cos(B.th), A.r * Math.sin(A.th) - B.r * Math.sin(B.th));
-          if (d > w * 0.08 && d < w * 0.42) near.push(a);
+          if (A.r >= B.r || degree(a) >= MAX_DEG) return;
+          var d = Math.hypot(A.u - B.u, A.v - B.v);
+          if (d > GAP * 0.9 && d < w * 0.34) near.push(a);
         });
         if (!near.length) continue;
         var a = near[(rnd() * near.length) | 0];
