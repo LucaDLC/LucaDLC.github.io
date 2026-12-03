@@ -81,12 +81,22 @@
     document.documentElement.setAttribute('lang', lang);
   }
 
+  var duals = Array.prototype.slice.call(document.querySelectorAll('[data-en]')).map(function (n) {
+    return { n: n, it: n.innerHTML, en: n.getAttribute('data-en') };
+  });
+  var powerLink = document.getElementById('powerUp');
+
   function apply(lang, replay) {
     nodes.forEach(function (n) {
       var k = n.getAttribute('data-k');
       if (lang === 'en') { if (EN[k] != null) n.innerHTML = EN[k]; }
       else { n.innerHTML = orig[k]; }
     });
+    duals.forEach(function (d) {
+      if (lang === 'en') d.n.textContent = d.en;
+      else d.n.innerHTML = d.it;
+    });
+    if (powerLink) powerLink.setAttribute('aria-label', lang === 'en' ? 'Full version' : 'Versione completa');
     setLang(lang);
     try { localStorage.setItem('ldc-lang', lang); } catch (e) {}
     if (replay) window.dispatchEvent(new Event('ldc:lang'));
