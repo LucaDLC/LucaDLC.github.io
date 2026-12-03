@@ -239,4 +239,23 @@
       cycling = false;
     }, 1700);
   }
+  (function () {
+    var cell = document.querySelector('.motto .cell');
+    if (!cell || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var CODE = { E: '.', H: '....', Y: '-.--' }, U = 180, steps = [], word = 'HEY';
+    word.split('').forEach(function (ch, i) {
+      CODE[ch].split('').forEach(function (sym, j) {
+        steps.push([true, sym === '.' ? U : 3 * U]);
+        if (j < CODE[ch].length - 1) steps.push([false, U]);
+      });
+      steps.push([false, i < word.length - 1 ? 3 * U : 7 * U]);
+    });
+    var k = 0;
+    (function tick() {
+      var st = steps[k];
+      cell.classList.toggle('on', st[0]);
+      k = (k + 1) % steps.length;
+      setTimeout(tick, st[1]);
+    })();
+  })();
 })();
