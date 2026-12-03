@@ -134,7 +134,7 @@ a{color:inherit; text-decoration:none;}
 :root[data-theme="dark"] .theme-btn .sun{opacity:0;}
 :root:not([data-theme="dark"]) .theme-btn .moon{opacity:0;}
 @media (prefers-reduced-motion: reduce){ .theme-btn .ti{transition:none;} }
-.mono-mark{width:88px; height:88px; position:relative; flex:none; user-select:none; -webkit-user-select:none;}
+.mono-mark{width:88px; height:88px; position:relative; flex:none; user-select:none; -webkit-user-select:none; touch-action:none; -webkit-touch-callout:none;}
 @media (min-width:901px){
   .main{position:relative;}
   .mono-mark{position:absolute; top:28px; right:var(--gutter); width:clamp(120px,12vw,200px); height:clamp(120px,12vw,200px);}
@@ -541,7 +541,7 @@ html.boot .aside, html.boot .main > :not(.topbar), html.boot .topbar > *{opacity
 </div>
 
 <script src="dotfield.js?v=52"></script>
-<script src="nodesphere.js?v=53"></script>
+<script src="nodesphere.js?v=54"></script>
 <script src="app.js?v=59"></script>
 <script src="i18n.js?v=52"></script>
 </body>

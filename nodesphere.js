@@ -211,16 +211,17 @@
   ro.observe(host);
   window.addEventListener('ldc:anim', start);
 
-  var eggMQ = window.matchMedia('(pointer: fine) and (min-width: 901px)');
   var phoneMQ = window.matchMedia('(max-width: 900px)');
-  host.addEventListener('contextmenu', function (e) { if (phoneMQ.matches) e.preventDefault(); });
+  var lastType = 'mouse';
+  host.addEventListener('contextmenu', function (e) { if (phoneMQ.matches || lastType !== 'mouse') e.preventDefault(); });
   var GRACE = 1000, pressing = false, graceTimer = 0, sentP = 0;
   function startHold() {
     if (animOn() && (egg.state === 'idle' || egg.state === 'rewinding')) egg.state = 'holding';
   }
   host.addEventListener('pointerdown', function (e) {
-    var desk = eggMQ.matches && e.pointerType === 'mouse', phone = phoneMQ.matches;
-    if ((!desk && !phone) || e.button !== 0) return;
+    lastType = e.pointerType || 'mouse';
+    var phone = phoneMQ.matches;
+    if (e.button !== 0) return;
     e.preventDefault();
     host.setPointerCapture(e.pointerId);
     if (!phone) return startHold();
