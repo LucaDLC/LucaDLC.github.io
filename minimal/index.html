@@ -12,6 +12,12 @@
     var t = 'dark';
     try { if (localStorage.getItem('ldc-theme') === 'light') t = 'light'; } catch (e) {}
     document.documentElement.setAttribute('data-theme', t);
+    try {
+      if (sessionStorage.getItem('ldc-min-boot')) {
+        sessionStorage.removeItem('ldc-min-boot');
+        document.documentElement.classList.add('boot');
+      }
+    } catch (e) {}
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -143,6 +149,7 @@ h2{scroll-margin-top:24px;}
 .surge{position:fixed; inset:0; width:100%; height:100%; z-index:40; pointer-events:none;}
 .veil{position:fixed; inset:0; z-index:41; background:var(--paper); opacity:0; pointer-events:none;}
 .off{opacity:0 !important;}
+html.boot .wrap, html.boot .field{opacity:0;}
 
 @media (min-width:1000px){
   .wrap{max-width:1320px; padding:0 48px 72px;}
@@ -301,7 +308,7 @@ h2{scroll-margin-top:24px;}
   </footer>
 </div>
 
-<script src="app.js?v=65"></script>
+<script src="app.js?v=66"></script>
 <script src="i18n.js?v=62"></script>
 </body>
 </html>

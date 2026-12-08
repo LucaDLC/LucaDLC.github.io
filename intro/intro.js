@@ -7,7 +7,7 @@
   var PHRASE = en ? 'GET IN TOUCH' : 'RIMANIAMO IN CONTATTO';
   var orb = document.getElementById('orb'), wipe = document.getElementById('wipe');
   document.getElementById('title').textContent = en ? 'Get in touch' : 'Rimaniamo in contatto';
-  orb.setAttribute('aria-label', en ? 'Hold to go back to the home page' : 'Tieni premuto per tornare alla home');
+  orb.setAttribute('aria-label', en ? 'Hold to power on the site in power-saving mode' : 'Tieni premuto per accendere il sito a risparmio energetico');
 
   function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
   function rgb(str) {
@@ -263,7 +263,7 @@
 
   function burst(t) {
     state = 'burst'; burstT = t; p = 1;
-    try { sessionStorage.setItem('ldc-boot', '1'); } catch (e) {}
+    try { sessionStorage.setItem('ldc-min-boot', '1'); } catch (e) {}
     if (reduce) return leave();
     sCur = new Uint8Array(cols * rows); sAge = new Uint8Array(cols * rows); sLast = 0;
     for (var i = 0; i < cells.length; i++) sCur[i] = cells[i].k ? 1 : 0;
@@ -273,7 +273,7 @@
     if (state === 'wipe') return;
     state = 'wipe';
     wipe.style.opacity = '1';
-    setTimeout(function () { window.location.href = '/'; }, reduce ? 0 : 60);
+    setTimeout(function () { window.location.href = '/minimal/'; }, reduce ? 0 : 60);
   }
 
   function project(x0, y0, z0) {

@@ -95,6 +95,22 @@
     all('.rv').forEach(function (el) { el.classList.add('pre'); io.observe(el); });
   }
 
+  // Low-power start, after the hold on /intro/: the status bar wakes first, then each block
+  // flickers on one at a time, slowly, and the side squares come last.
+  if (root.classList.contains('boot')) {
+    var bootList = all('.status').concat(all('.id > *, .sheet > section, .pair > section, .foot > *'), all('.field'));
+    bootList.forEach(function (el) { el.classList.add('off'); });
+    root.classList.remove('boot');
+    if (reduce) bootList.forEach(function (el) { el.classList.remove('off'); });
+    else bootList.forEach(function (el, i) {
+      var at = i === 0 ? 220 : 700 + (i - 1) * 85 + rnd(0, 60), flips = 2 + ((Math.random() * 2) | 0), gap = rnd(70, 110);
+      for (var k = 0; k < flips; k++) {
+        (function (k) { setTimeout(function () { el.classList.toggle('off', k % 2 === 1); }, at + k * gap); })(k);
+      }
+      setTimeout(function () { el.classList.remove('off'); }, at + flips * gap);
+    });
+  }
+
   var strip = (function () {
     var cv = document.getElementById('strip');
     if (!cv) return { paint: function () {}, cells: function () { return null; } };
