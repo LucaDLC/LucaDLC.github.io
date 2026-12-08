@@ -7,7 +7,69 @@
   var PHRASE = en ? 'GET IN TOUCH' : 'RIMANIAMO IN CONTATTO';
   var orb = document.getElementById('orb'), wipe = document.getElementById('wipe');
   document.getElementById('title').textContent = en ? 'Get in touch' : 'Rimaniamo in contatto';
-  orb.setAttribute('aria-label', en ? 'Hold to power on the site in power-saving mode' : 'Tieni premuto per accendere il sito a risparmio energetico');
+
+  // Version switch at the bottom: which site the hold powers on (minimal by default).
+  // Touch and pen drag the knob; a mouse clicks a side; the keyboard uses the buttons or the arrows.
+  var mode = document.getElementById('mode'), knob = mode.querySelector('.knob');
+  var opts = Array.prototype.slice.call(mode.querySelectorAll('[data-v]'));
+  var choice = 'min', lastType = 'mouse', drag = null;
+  mode.setAttribute('aria-label', en ? 'Site version' : 'Versione del sito');
+  opts[1].textContent = en ? 'Full' : 'Completa';
+  function pick(v) {
+    choice = v;
+    mode.setAttribute('data-v', v);
+    opts.forEach(function (o) { o.setAttribute('aria-checked', o.getAttribute('data-v') === v ? 'true' : 'false'); });
+    orb.setAttribute('aria-label', v === 'min'
+      ? (en ? 'Hold to power on the site in power-saving mode' : 'Tieni premuto per accendere il sito a risparmio energetico')
+      : (en ? 'Hold to power on the full site' : 'Tieni premuto per accendere il sito completo'));
+  }
+  pick('min');
+  mode.addEventListener('pointerdown', function (e) {
+    lastType = e.pointerType || 'mouse';
+    if (lastType === 'mouse' || mode.classList.contains('gone')) return;
+    e.preventDefault();
+    mode.setPointerCapture(e.pointerId);
+    drag = { x0: e.clientX, base: choice === 'min' ? 0 : knob.offsetWidth, moved: 0 };
+    mode.classList.add('drag');
+  });
+  mode.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x0, x = Math.max(0, Math.min(knob.offsetWidth, drag.base + dx));
+    drag.moved = Math.max(drag.moved, Math.abs(dx));
+    knob.style.transform = 'translateX(' + x + 'px)';
+    var near = x > knob.offsetWidth / 2 ? 'full' : 'min';
+    opts.forEach(function (o) { o.setAttribute('aria-checked', o.getAttribute('data-v') === near ? 'true' : 'false'); });
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    mode.classList.remove('drag');
+    if (d.moved < 6) {
+      // A tap: nudge the knob toward the other side to show that it slides.
+      knob.style.transform = 'translateX(' + (d.base ? d.base - 10 : 10) + 'px)';
+      setTimeout(function () { knob.style.transform = ''; }, 170);
+      return;
+    }
+    var x = Math.max(0, Math.min(knob.offsetWidth, d.base + (e.clientX - d.x0)));
+    knob.style.transform = '';
+    pick(e.type === 'pointerup' ? (x > knob.offsetWidth / 2 ? 'full' : 'min') : choice);
+  }
+  mode.addEventListener('pointerup', endDrag);
+  mode.addEventListener('pointercancel', endDrag);
+  mode.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  opts.forEach(function (o) {
+    o.addEventListener('click', function (e) {
+      if (e.detail !== 0 && lastType !== 'mouse') return;
+      pick(o.getAttribute('data-v'));
+    });
+  });
+  mode.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      pick(e.key === 'ArrowLeft' ? 'min' : 'full');
+      opts[choice === 'min' ? 0 : 1].focus();
+    }
+  });
 
   function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
   function rgb(str) {
@@ -263,7 +325,8 @@
 
   function burst(t) {
     state = 'burst'; burstT = t; p = 1;
-    try { sessionStorage.setItem('ldc-min-boot', '1'); } catch (e) {}
+    try { sessionStorage.setItem(choice === 'min' ? 'ldc-min-boot' : 'ldc-boot', '1'); } catch (e) {}
+    mode.classList.add('gone');
     if (reduce) return leave();
     sCur = new Uint8Array(cols * rows); sAge = new Uint8Array(cols * rows); sLast = 0;
     for (var i = 0; i < cells.length; i++) sCur[i] = cells[i].k ? 1 : 0;
@@ -273,7 +336,7 @@
     if (state === 'wipe') return;
     state = 'wipe';
     wipe.style.opacity = '1';
-    setTimeout(function () { window.location.href = '/minimal/'; }, reduce ? 0 : 60);
+    setTimeout(function () { window.location.href = choice === 'min' ? '/minimal/' : '/'; }, reduce ? 0 : 60);
   }
 
   function project(x0, y0, z0) {
@@ -440,7 +503,7 @@
   document.addEventListener('pointerleave', function () { ptr = null; });
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
-    wipe.style.opacity = '0'; fx.style.opacity = '';
+    wipe.style.opacity = '0'; fx.style.opacity = ''; mode.classList.remove('gone');
     state = 'idle'; p = 0; parts = []; sCur = null;
     buildBg();
   });
