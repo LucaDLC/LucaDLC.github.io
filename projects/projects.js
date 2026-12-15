@@ -271,9 +271,9 @@ var Site = (function () {
     {
       id: 'atlas', cat: 'tools', from: '2026-10', to: null,
       name: { it: 'Atlas', en: 'Atlas' },
-      kind: { it: 'Atlanti di studio · Magistrale ITU', en: 'Study atlases · MSc ITU' },
+      kind: { it: 'Atlanti di studio · Laurea Magistrale ITU', en: 'Study atlases · MSc ITU' },
       sum: { it: 'Un sito statico per ogni corso: concetti, passo dopo passo, con colori che seguono i simboli.', en: 'A static site for every course: concepts step by step, with colours that follow each symbol.' },
-      body: { it: 'Raccolta di atlanti di studio per i corsi della Magistrale all’IT University of Copenhagen (Advanced Programming, Algorithm Design, Machine Learning, Concurrent & Parallel Programming), con un motore comune e traduzioni.', en: 'A collection of study atlases for the MSc courses at the IT University of Copenhagen (Advanced Programming, Algorithm Design, Machine Learning, Concurrent & Parallel Programming), with a shared engine and translations.' },
+      body: { it: 'Raccolta di atlanti di studio per i corsi della Laurea Magistrale all’IT University of Copenhagen (Advanced Programming, Algorithm Design, Machine Learning, Concurrent & Parallel Programming), con un motore comune e traduzioni.', en: 'A collection of study atlases for the MSc courses at the IT University of Copenhagen (Advanced Programming, Algorithm Design, Machine Learning, Concurrent & Parallel Programming), with a shared engine and translations.' },
       points: [
         { it: 'Un atlante per materia, stessa struttura', en: 'One atlas per course, same structure' },
         { it: 'Spiegazioni un passo alla volta', en: 'Step-by-step explanations' }

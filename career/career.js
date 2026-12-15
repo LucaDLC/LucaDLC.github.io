@@ -235,7 +235,7 @@ var Site = (function () {
   var EDU = [
     { from: '2015-09', to: '2020-07', name: { it: 'Diploma · I.T.I.S. A. Artom', en: 'Diploma · I.T.I.S. A. Artom' } },
     { from: '2020-09', to: '2025-07', name: { it: 'Laurea Triennale · Università di Torino', en: 'BSc · University of Turin' } },
-    { from: '2026-08', to: null, name: { it: 'Magistrale · IT University of Copenhagen', en: 'MSc · IT University of Copenhagen' } }
+    { from: '2026-08', to: null, name: { it: 'Laurea Magistrale · IT University of Copenhagen', en: 'MSc · IT University of Copenhagen' } }
   ];
 
   var state = { sel: 'vlc2', dom: null, tool: null };

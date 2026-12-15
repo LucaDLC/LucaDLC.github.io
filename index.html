@@ -286,10 +286,10 @@ html.dash-tail .entry:last-child::before{content:""; position:absolute; left:3px
 .topbar.stack{flex-wrap:wrap;}
 .topbar.stack > .subnav{order:3; width:100%; margin-left:0; justify-content:center; flex-wrap:wrap; gap:0;}
 .topbar.stack .subnav a{padding:10px 7px;}
-.foot .tl{transition:none; text-underline-offset:.22em;}
-.foot .tl:hover, .foot .tl:focus-visible{text-decoration-color:var(--accent); animation:tl-blink 1s steps(1,end) infinite;}
+.foot .tl, .details .tl{transition:none; text-underline-offset:.22em;}
+.foot .tl:hover, .foot .tl:focus-visible, .details .tl:hover, .details .tl:focus-visible{text-decoration-color:var(--accent); animation:tl-blink 1s steps(1,end) infinite;}
 @keyframes tl-blink{50%{text-decoration-color:transparent;}}
-@media (prefers-reduced-motion: reduce){ .foot .tl:hover, .foot .tl:focus-visible{animation:none;} }
+@media (prefers-reduced-motion: reduce){ .foot .tl:hover, .foot .tl:focus-visible, .details .tl:hover, .details .tl:focus-visible{animation:none;} }
 .subnav a{transition:none;}
 .subnav a:hover:not([aria-current]), .subnav a:focus-visible:not([aria-current]){color:var(--ink); text-decoration-color:var(--accent); animation:tl-blink 1s steps(1,end) infinite;}
 @media (prefers-reduced-motion: reduce){ .subnav a:hover, .subnav a:focus-visible{animation:none;} }
@@ -459,7 +459,7 @@ html.boot .aside, html.boot .main > :not(.topbar), html.boot .topbar > *{opacity
         <li class="entry now rv">
           <div class="when"><span class="cell on"></span><span>2026 — <span data-k="ongoing">in corso</span></span></div>
           <div>
-            <h3 data-k="e0">Magistrale in Computer Science</h3>
+            <h3 data-k="e0">Laurea Magistrale in Computer Science</h3>
             <p class="org"><a class="tl" href="https://en.itu.dk/" target="_blank" rel="noopener">IT University of Copenhagen</a></p>
             <p class="desc" data-k="ed0">Specializzazione: Intelligenza Artificiale.</p>
           </div>
