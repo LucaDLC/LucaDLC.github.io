@@ -421,7 +421,7 @@ var Site = (function () {
     if (mapZ.to) {
       var far = Math.round(Math.max.apply(null, SECONDARY.map(function (s) { return haversine(CITIES[0], s); })));
       $('#kmL').textContent = en ? 'Asti + ' + SECONDARY.length + ' secondary bases' : 'Asti + ' + SECONDARY.length + ' basi secondarie';
-      $('#km').textContent = (en ? 'up to ' : 'fino a ') + far.toLocaleString(loc) + ' km';
+      $('#km').textContent = (en ? 'Up to ' : 'Fino a ') + far.toLocaleString(loc) + ' km';
     } else {
       $('#kmL').textContent = 'Asti → ' + L(CITIES[1].n);
       $('#km').textContent = Math.round(haversine(CITIES[0], CITIES[1])).toLocaleString(loc) + ' km';
