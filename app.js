@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  // ── Reveal on scroll ────────────────────────────────────────────────
   function init() {
     var items = Array.prototype.slice.call(document.querySelectorAll('.rv'));
     if (!items.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -22,6 +23,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
+  // ── Current section ─────────────────────────────────────────────────
   var secs = Array.prototype.slice.call(document.querySelectorAll('.sec'));
   var divider = document.querySelector('.photo'), wide = window.matchMedia('(min-width: 901px)');
   var ticking = false;
@@ -40,6 +42,7 @@
     markSection();
   }
 
+  // ── Nav fit ─────────────────────────────────────────────────────────
   var navBar = document.querySelector('.topbar');
   function fitNav() {
     if (!navBar || !navBar.querySelector('.subnav')) return;
@@ -63,6 +66,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);
   window.addEventListener('ldc:lang', fitNav);
 
+  // ── Theme ───────────────────────────────────────────────────────────
   var root = document.documentElement, themeMeta = document.querySelector('meta[name="theme-color"]');
   function setTheme(t, animate) {
     if (animate) {
@@ -81,6 +85,7 @@
     setTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
   });
 
+  // ── Mobile dock ─────────────────────────────────────────────────────
   var dock = document.getElementById('dock'), globe = document.getElementById('monoGraph');
   function setDock(open) {
     if (!dock) return;
@@ -93,10 +98,12 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDock(false); });
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
+  // ── LED charge ──────────────────────────────────────────────────────
   var led = document.createElement('canvas'), lctx = led.getContext('2d'), leds = [], ledRaf = 0;
   led.className = 'led-fx';
   led.setAttribute('aria-hidden', 'true');
@@ -160,6 +167,8 @@
 
   var PARTS = '.topbar > :not(.mono-mark), .photo, .life-cap, .dotfield, .intro > *, .motto, .sec-mark, .sec h2, .entry, .skills > *, .details > *, .foot > *';
   var SHELLS = '.aside, .entries, .foot, .skills, .details';
+
+  // ── Glitch ──────────────────────────────────────────────────────────
   function glitch(el, from, to, at, done) {
     var flips = 2 + ((Math.random() * 4) | 0), t = at - flips * 70;
     el.classList.toggle('pw-x', from);
@@ -179,6 +188,8 @@
   }
 
   var cycling = false;
+
+  // ── Power cycle ─────────────────────────────────────────────────────
   window.addEventListener('ldc:powercycle', function () {
     if (cycling) return;
     cycling = true; charge = 0;
@@ -202,6 +213,8 @@
     }, 2000);
   });
   var powerOffParts = null, powerOffShells = null;
+
+  // ── Page restore ────────────────────────────────────────────────────
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted || !powerOffParts) return;
     var parts = powerOffParts, shells = powerOffShells;
@@ -216,6 +229,8 @@
       cycling = false;
     }, 1650);
   });
+
+  // ── Boot ────────────────────────────────────────────────────────────
   if (root.classList.contains('boot')) {
     cycling = true;
     var bootParts = all(PARTS), bootShells = all(SHELLS), bootGlobe = document.getElementById('monoGraph');
@@ -239,6 +254,8 @@
       cycling = false;
     }, 1700);
   }
+
+  // ── Motto Morse ─────────────────────────────────────────────────────
   (function () {
     var cell = document.querySelector('.motto .cell');
     if (!cell || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  // ── Setup ───────────────────────────────────────────────────────────
   var host = document.getElementById('monoGraph');
   if (!host) return;
 
@@ -21,6 +22,7 @@
   var egg = { state: 'idle', p: 0, t: 0 };
   var arcAlpha = 1, ringAlpha = 0;
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   function animOn() {
     if (document.documentElement.getAttribute('data-anim') === 'off') return false;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,6 +48,7 @@
     return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
   }
 
+  // ── Graph ───────────────────────────────────────────────────────────
   function build() {
     nodes = [];
     var off = 2 / N, inc = Math.PI * (3 - Math.sqrt(5));
@@ -93,6 +96,7 @@
   }
   function ease(x) { return x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3); }
 
+  // ── Render ──────────────────────────────────────────────────────────
   function resize() {
     var r = host.getBoundingClientRect();
     size = Math.min(r.width, r.height);
@@ -156,6 +160,7 @@
     ctx.globalAlpha = 1;
   }
 
+  // ── Hold to restart ─────────────────────────────────────────────────
   function stepEgg(t, dt) {
     var e = egg;
     if (e.state === 'holding') {
@@ -178,6 +183,7 @@
     }
   }
 
+  // ── Loop ────────────────────────────────────────────────────────────
   function frame(t) {
     if (!lastT) lastT = t;
     var dt = t - lastT; lastT = t;
@@ -211,6 +217,7 @@
   ro.observe(host);
   window.addEventListener('ldc:anim', start);
 
+  // ── Press and hold ──────────────────────────────────────────────────
   var phoneMQ = window.matchMedia('(max-width: 900px)');
   var lastType = 'mouse';
   host.addEventListener('contextmenu', function (e) { if (phoneMQ.matches || lastType !== 'mouse') e.preventDefault(); });
@@ -249,6 +256,7 @@
   host.addEventListener('pointercancel', cancel);
   host.addEventListener('lostpointercapture', cancel);
 
+  // ── Start ───────────────────────────────────────────────────────────
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

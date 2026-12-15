@@ -1,3 +1,4 @@
+/* ── Tokens ────────────────────────────────────────────────────────── */
 :root{
   --paper:#f2efe9; --ink:#151412; --accent:#e0461b; --hot:#151412;
   --font-dot:'Doto',ui-monospace,monospace;
@@ -9,22 +10,27 @@
   color-scheme:dark;
 }
 
+/* ── Base ──────────────────────────────────────────────────────────── */
 *{box-sizing:border-box;}
 html, body{height:100%;}
 body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-text); overflow:hidden;
   -webkit-font-smoothing:antialiased; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
 
+/* ── Canvases ──────────────────────────────────────────────────────── */
 #bg, #fx{position:fixed; inset:0; width:100%; height:100%; display:block;}
 #fx{pointer-events:none;}
 
+/* ── Orb ───────────────────────────────────────────────────────────── */
 .orb{position:fixed; border-radius:50%; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; outline:none;}
 .orb:focus-visible{box-shadow:0 0 0 2px var(--accent);}
 
+/* ── Wipe ──────────────────────────────────────────────────────────── */
 .wipe{position:fixed; inset:0; background:var(--paper); opacity:0; pointer-events:none;}
 
+/* ── Utilities ─────────────────────────────────────────────────────── */
 .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;}
 
-/* Version switch: which site the hold powers on. Drag on touch, click with a mouse. */
+/* ── Version switch ────────────────────────────────────────────────── */
 .mode{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:2;
   display:grid; grid-template-columns:1fr 1fr; width:162px; padding:3px; background:var(--paper);
   border:1px solid color-mix(in srgb, var(--ink) 28%, transparent); touch-action:none; transition:opacity .3s ease;}

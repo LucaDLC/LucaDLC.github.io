@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  // ── English strings ─────────────────────────────────────────────────
   var EN = {
     role_lab: 'Computer Scientist — AI, Data Science, Cybersecurity',
     bio: 'From a Bachelor thesis, a custom supervised Machine Learning model to detect business anomalies, to infrastructure and security. I build innovative, high-impact solutions, an enthusiast of the Healthcare &amp; Fitness sectors.',
@@ -60,6 +61,7 @@
     live: 'Available'
   };
 
+  // ── Switching ───────────────────────────────────────────────────────
   var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-k]'));
   var orig = {};
   nodes.forEach(function (n) { orig[n.getAttribute('data-k')] = n.innerHTML; });
@@ -102,6 +104,7 @@
     if (replay) window.dispatchEvent(new Event('ldc:lang'));
   }
 
+  // ── Start ───────────────────────────────────────────────────────────
   var saved = 'it';
   try { saved = localStorage.getItem('ldc-lang') || 'it'; } catch (e) {}
   if (saved === 'en') apply('en', true);

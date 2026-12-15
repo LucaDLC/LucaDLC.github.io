@@ -1,3 +1,4 @@
+// ── Site (shared) ───────────────────────────────────────────────────
 var Site = (function () {
   'use strict';
 
@@ -7,6 +8,7 @@ var Site = (function () {
   try { if (localStorage.getItem('ldc-lang') === 'en') lang = 'en'; } catch (e) {}
   var hooks = [];
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   function L(v) {
     if (v && typeof v === 'object' && 'it' in v) return v[lang] != null ? v[lang] : v.it;
     return v;
@@ -19,6 +21,7 @@ var Site = (function () {
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
+  // ── Language ────────────────────────────────────────────────────────
   var statics = $$('[data-en]').map(function (n) { return { n: n, it: n.innerHTML, en: n.getAttribute('data-en') }; });
   var langBtns = $$('[data-set-lang]');
   var langBit = $('#langBit');
@@ -39,6 +42,8 @@ var Site = (function () {
     paintLang();
     hooks.forEach(function (fn) { fn(l); });
   }
+
+  // ── Nav fit ─────────────────────────────────────────────────────────
   var navBar = document.querySelector('.topbar');
   function fitNav() {
     if (!navBar || !navBar.querySelector('.subnav')) return;
@@ -65,6 +70,7 @@ var Site = (function () {
   if (langBit) langBit.addEventListener('click', function () { setLang(lang === 'en' ? 'it' : 'en'); });
   paintLang();
 
+  // ── Theme ───────────────────────────────────────────────────────────
   var themeMeta = $('meta[name="theme-color"]');
   function paintThemeMeta() {
     if (themeMeta) themeMeta.setAttribute('content', root.getAttribute('data-theme') === 'light' ? '#f2efe9' : '#131211');
@@ -81,6 +87,7 @@ var Site = (function () {
     window.dispatchEvent(new Event('page:theme'));
   });
 
+  // ── Reveal on scroll ────────────────────────────────────────────────
   var io = null;
   function reveal(scope) {
     var items = $$('.rv', scope).filter(function (el) { return !el.classList.contains('pre'); });
@@ -101,6 +108,7 @@ var Site = (function () {
     o.observe(el);
   }
 
+  // ── Current section ─────────────────────────────────────────────────
   var secs = $$('.sec'), ticking = false;
   function markSecs() {
     ticking = false;
@@ -116,6 +124,7 @@ var Site = (function () {
     markSecs();
   }
 
+  // ── Tooltip ─────────────────────────────────────────────────────────
   var tipEl = document.createElement('div');
   tipEl.className = 'tip';
   tipEl.setAttribute('role', 'tooltip');
@@ -132,6 +141,7 @@ var Site = (function () {
   function hideTip() { tipEl.classList.remove('show'); }
   window.addEventListener('scroll', hideTip, { passive: true });
 
+  // ── Count-up ────────────────────────────────────────────────────────
   function countUp(el, to, opt) {
     opt = opt || {};
     var dec = opt.dec || 0, dur = opt.dur || 1200, suf = opt.suffix || '';
@@ -147,6 +157,7 @@ var Site = (function () {
     requestAnimationFrame(step);
   }
 
+  // ── Dates ───────────────────────────────────────────────────────────
   var now = new Date();
   var NOW = now.getFullYear() * 12 + now.getMonth();
   function ym(s) {
@@ -176,11 +187,13 @@ var Site = (function () {
   };
 })();
 
+// ── Dashboard page ──────────────────────────────────────────────────
 (function () {
   'use strict';
   var L = Site.L, esc = Site.esc, $ = Site.$, $$ = Site.$$;
   function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
+  // ── Data ────────────────────────────────────────────────────────────
   var ROLES = [
     { from: '2026-03', to: '2026-07', org: 'VLC2', role: { it: 'Consulente DevOps', en: 'DevOps Consultant' }, mix: { infra: 1 } },
     { from: '2024-10', to: '2025-08', org: { it: 'Università di Torino', en: 'University of Turin' }, role: { it: 'Data Analyst & Sviluppatore AI', en: 'Data Analyst & AI Developer' }, mix: { data: 1 } },
@@ -228,8 +241,6 @@ var Site = (function () {
     { n: 'Asti', lat: 44.900, lon: 8.207 },
     { n: { it: 'Copenaghen', en: 'Copenhagen' }, lat: 55.676, lon: 12.568 }
   ];
-  // Secondary bases, shown in the Italy view of the map. lab = label offset from the point [dx, dy, align];
-  // major = a larger square (the main cities).
   var SECONDARY = [
     { n: { it: 'Torino', en: 'Turin' }, lat: 45.070, lon: 7.686, lab: [-9, 4, 'right'], major: true },
     { n: { it: 'Milano', en: 'Milan' }, lat: 45.464, lon: 9.190, lab: [9, 4, 'left'], major: true },
@@ -239,6 +250,7 @@ var Site = (function () {
     { n: 'Chiesa in Valmalenco', short: 'Chiesa in V.', lat: 46.266, lon: 9.850, lab: [8, -4, 'left'] }
   ];
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   function rm(r) { return Site.months(r.from, r.to); }
   function unionMonths() {
     var s = {};
@@ -246,6 +258,7 @@ var Site = (function () {
     return Object.keys(s).length;
   }
 
+  // ── Clock ───────────────────────────────────────────────────────────
   var clockEl = $('#clock');
   function tickClock() {
     try {
@@ -255,6 +268,7 @@ var Site = (function () {
   tickClock();
   setInterval(tickClock, 1000);
 
+  // ── KPIs ────────────────────────────────────────────────────────────
   function renderKpis() {
     var vals = [unionMonths() / 12, ROLES.length, PROJECTS.length, SIDEQUESTS];
     var maxs = [10, 10, 15, 5];
@@ -269,6 +283,7 @@ var Site = (function () {
     });
   }
 
+  // ── Life timeline ───────────────────────────────────────────────────
   var life = $('#life'), LO = 2015 * 12 + 6, HI = Site.NOW + 4, W = HI - LO;
   function pct(m) { return (m - LO) / W * 100; }
   function renderLife(anim) {
@@ -312,6 +327,7 @@ var Site = (function () {
   });
   life.addEventListener('mouseleave', Site.hideTip);
 
+  // ── Skills ──────────────────────────────────────────────────────────
   var skillsEl = $('#skills'), skShown = false;
   function renderSkills() {
     var max = Math.max.apply(null, SKILLS.map(function (s) { return s.v.length; }));
@@ -331,6 +347,7 @@ var Site = (function () {
   });
   skillsEl.addEventListener('mouseleave', Site.hideTip);
 
+  // ── Projects per year ───────────────────────────────────────────────
   var colsEl = $('#cols');
   function renderCols() {
     var y0 = 2019, y1 = Math.floor(Site.NOW / 12), html = '';
@@ -352,6 +369,7 @@ var Site = (function () {
   });
   colsEl.addEventListener('mouseleave', Site.hideTip);
 
+  // ── Waffle ──────────────────────────────────────────────────────────
   var waf = $('#waf'), wleg = $('#wleg'), focus = null;
   function renderWaffle() {
     var dm = {};
@@ -386,6 +404,7 @@ var Site = (function () {
     paintWaffle();
   });
 
+  // ── Languages ───────────────────────────────────────────────────────
   function renderLangs() {
     $$('.lvl').forEach(function (el) {
       var v = +el.getAttribute('data-v');
@@ -397,6 +416,7 @@ var Site = (function () {
     });
   }
 
+  // ── Bases map ───────────────────────────────────────────────────────
   var map = $('#map'), mapRaf = 0;
   function haversine(a, b) {
     var R = 6371, r = Math.PI / 180;
@@ -404,7 +424,6 @@ var Site = (function () {
     var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 2 * R * Math.asin(Math.sqrt(h));
   }
-  // Europe / Italy switch: 0 = Europe (Asti → Copenhagen), 1 = zoomed on Italy with the secondary bases.
   var mapZ = { cur: 0, from: 0, to: 0, t0: 0 };
   $$('#mapSw [data-z]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -470,7 +489,6 @@ var Site = (function () {
       c.clearRect(0, 0, w, h);
       c.fillStyle = tone;
       for (var y = 0; y < h; y += cs) for (var x = 0; x < w; x += cs) c.fillRect(x, y, 2, 2);
-      // Route to Copenhagen: full in Europe, fading out while zooming in.
       var ra = Math.max(0, 1 - z * 1.6);
       if (ra > 0) {
         var mx = (A.x + B.x) / 2 + 40, my = (A.y + B.y) / 2;
@@ -483,9 +501,6 @@ var Site = (function () {
         }
         c.globalAlpha = 1;
       }
-      // Secondary bases: only in the Italy view. Sizes: main cities 8, the others 6 (Asti, 10, stays the largest).
-      // Towns closer than their squares allow get nudged apart so every square keeps a GAP: the later town in the
-      // list moves away from the earlier one (Chiesa above Sondrio, Limone below Cuneo), the earlier stays put.
       var sa = Math.max(0, Math.min(1, (z - 0.35) / 0.3));
       if (sa > 0) {
         var sec = SECONDARY.map(function (s) { var q = P(s); q.s = s.major ? 8 : 6; return q; });
@@ -522,7 +537,6 @@ var Site = (function () {
       base(A, ts, 0, 10, 'Asti');
       if (z < 0.4) base(B, ts, 1, 10, L(CITIES[1].n), 1 - z / 0.4);
       if (z > 0.6) {
-        // Copenhagen is far off the top edge in the Italy view: a small arrow keeps it in mind.
         c.globalAlpha = (z - 0.6) / 0.4; c.fillStyle = acc;
         c.beginPath(); c.moveTo(10, 6); c.lineTo(4, 14); c.lineTo(16, 14); c.closePath(); c.fill();
         c.fillStyle = ink; c.font = '600 11px "Schibsted Grotesk", sans-serif';
@@ -534,6 +548,7 @@ var Site = (function () {
     mapRaf = requestAnimationFrame(frame);
   }
 
+  // ── Morse ───────────────────────────────────────────────────────────
   function morse(el, word) {
     var CODE = { A: '.-', C: '-.-.', D: '-..', H: '....' }, U = 180, steps = [];
     word.split('').forEach(function (ch, i) {
@@ -555,6 +570,7 @@ var Site = (function () {
   var qtCell = $('.qt .cell');
   if (qtCell && !Site.reduce) morse(qtCell, 'CHAD');
 
+  // ── Start ───────────────────────────────────────────────────────────
   renderKpis();
   renderLife(false);
   Site.whenVisible(life, function () { renderLife(true); });

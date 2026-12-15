@@ -1,3 +1,4 @@
+// ── Site (shared) ───────────────────────────────────────────────────
 var Site = (function () {
   'use strict';
 
@@ -7,6 +8,7 @@ var Site = (function () {
   try { if (localStorage.getItem('ldc-lang') === 'en') lang = 'en'; } catch (e) {}
   var hooks = [];
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   function L(v) {
     if (v && typeof v === 'object' && 'it' in v) return v[lang] != null ? v[lang] : v.it;
     return v;
@@ -19,6 +21,7 @@ var Site = (function () {
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
+  // ── Language ────────────────────────────────────────────────────────
   var statics = $$('[data-en]').map(function (n) { return { n: n, it: n.innerHTML, en: n.getAttribute('data-en') }; });
   var langBtns = $$('[data-set-lang]');
   var langBit = $('#langBit');
@@ -39,6 +42,8 @@ var Site = (function () {
     paintLang();
     hooks.forEach(function (fn) { fn(l); });
   }
+
+  // ── Nav fit ─────────────────────────────────────────────────────────
   var navBar = document.querySelector('.topbar');
   function fitNav() {
     if (!navBar || !navBar.querySelector('.subnav')) return;
@@ -65,6 +70,7 @@ var Site = (function () {
   if (langBit) langBit.addEventListener('click', function () { setLang(lang === 'en' ? 'it' : 'en'); });
   paintLang();
 
+  // ── Theme ───────────────────────────────────────────────────────────
   var themeMeta = $('meta[name="theme-color"]');
   function paintThemeMeta() {
     if (themeMeta) themeMeta.setAttribute('content', root.getAttribute('data-theme') === 'light' ? '#f2efe9' : '#131211');
@@ -81,6 +87,7 @@ var Site = (function () {
     window.dispatchEvent(new Event('page:theme'));
   });
 
+  // ── Reveal on scroll ────────────────────────────────────────────────
   var io = null;
   function reveal(scope) {
     var items = $$('.rv', scope).filter(function (el) { return !el.classList.contains('pre'); });
@@ -101,6 +108,7 @@ var Site = (function () {
     o.observe(el);
   }
 
+  // ── Current section ─────────────────────────────────────────────────
   var secs = $$('.sec'), ticking = false;
   function markSecs() {
     ticking = false;
@@ -116,6 +124,7 @@ var Site = (function () {
     markSecs();
   }
 
+  // ── Tooltip ─────────────────────────────────────────────────────────
   var tipEl = document.createElement('div');
   tipEl.className = 'tip';
   tipEl.setAttribute('role', 'tooltip');
@@ -132,6 +141,7 @@ var Site = (function () {
   function hideTip() { tipEl.classList.remove('show'); }
   window.addEventListener('scroll', hideTip, { passive: true });
 
+  // ── Count-up ────────────────────────────────────────────────────────
   function countUp(el, to, opt) {
     opt = opt || {};
     var dec = opt.dec || 0, dur = opt.dur || 1200, suf = opt.suffix || '';
@@ -147,6 +157,7 @@ var Site = (function () {
     requestAnimationFrame(step);
   }
 
+  // ── Dates ───────────────────────────────────────────────────────────
   var now = new Date();
   var NOW = now.getFullYear() * 12 + now.getMonth();
   function ym(s) {
@@ -176,10 +187,12 @@ var Site = (function () {
   };
 })();
 
+// ── Sidequest page ──────────────────────────────────────────────────
 (function () {
   'use strict';
   var L = Site.L, esc = Site.esc, $ = Site.$, $$ = Site.$$;
 
+  // ── Data ────────────────────────────────────────────────────────────
   var QUESTS = [
     {
       id: 'model', from: '2024-08', to: null, live: true,
@@ -244,6 +257,7 @@ var Site = (function () {
   ];
   var QUAD = 8;
 
+  // ── State and helpers ───────────────────────────────────────────────
   var sel = 'model';
   function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   function qById(id) { for (var i = 0; i < QUESTS.length; i++) if (QUESTS[i].id === id) return QUESTS[i]; }
@@ -252,6 +266,7 @@ var Site = (function () {
     return q.from ? Site.months(q.from, q.to) : 0;
   }
 
+  // ── Player ──────────────────────────────────────────────────────────
   function renderPlayer() {
     var xp = QUESTS.reduce(function (s, q) { return s + qMonths(q); }, 0);
     var lv = Math.floor(xp / 12) + 1, into = xp % 12;
@@ -275,6 +290,7 @@ var Site = (function () {
     });
   }
 
+  // ── Quest list ──────────────────────────────────────────────────────
   var list = $('#qlist');
   function renderList() {
     list.innerHTML = QUESTS.map(function (q) {
@@ -312,6 +328,7 @@ var Site = (function () {
     return '<li' + (on ? '' : ' class="off"') + '>' + cell + '<span class="bt">' + esc(title) + '</span><span class="bd num">' + esc(date) + '</span></li>';
   }
 
+  // ── Quest detail ────────────────────────────────────────────────────
   var qd = $('#qd'), life = null;
   function renderDetail(anim) {
     var q = qById(sel), en = Site.lang() === 'en';
@@ -348,6 +365,7 @@ var Site = (function () {
     placeGraph();
   }
 
+  // ── Corner graph ────────────────────────────────────────────────────
   var deskMQ = window.matchMedia('(min-width: 901px)');
   function placeGraph() {
     var cv = $('canvas', qd);
@@ -382,10 +400,7 @@ var Site = (function () {
     cv.width = w * dpr; cv.height = w * dpr;
     var c = cv.getContext('2d'), s = seed >>> 0;
     function rnd() { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
-    // Nodes live in corner space: r = distance from the corner, th = angle between the two box edges.
     var EDGES = 26, GROW = 450, FADE = 550, REACH = w * 1.02, k = 1.4, GAP = w * 0.095, EDGE_PAD = 10, MAX_DEG = 3;
-    // Even spread: random points over the quarter disc, each kept only if no other node sits within GAP,
-    // and kept less often the farther it is, so the field thins out on its own instead of piling up in the corner.
     var nodes = [{ r: 0, th: Math.PI / 4, u: 0, v: 0, acc: true, lit: 1, target: 1, nextFlip: 0, ph: 0, amp: 0 }];
     for (var tries = 0; tries < 900 && nodes.length < 40; tries++) {
       var r = w * 0.95 * Math.sqrt(rnd()), th = rnd() * Math.PI / 2, u = r * Math.cos(th), v = r * Math.sin(th);
@@ -544,6 +559,7 @@ var Site = (function () {
   qd.addEventListener('pointercancel', letGo);
   qd.addEventListener('lostpointercapture', letGo);
 
+  // ── Gallery ─────────────────────────────────────────────────────────
   var gal = $('#gallery'), flash = $('#flash');
   function dither(cv, k) {
     var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
@@ -588,6 +604,7 @@ var Site = (function () {
     if (cv) dither(cv, +f.getAttribute('data-i'));
   });
 
+  // ── Photo shuffle ───────────────────────────────────────────────────
   var phone = window.matchMedia('(max-width: 900px)'), shots = [], shotTick = false;
   function shotGap() { return 140 + Math.random() * 360; }
   function armShots() {
@@ -608,6 +625,7 @@ var Site = (function () {
     if (!shotTick) { shotTick = true; requestAnimationFrame(shuffleOnScroll); }
   }, { passive: true });
 
+  // ── Heatmap ─────────────────────────────────────────────────────────
   var heat = $('#heat');
   function renderHeat() {
     var en = Site.lang() === 'en';
@@ -646,6 +664,7 @@ var Site = (function () {
     Site.whenVisible(heat, function () { setTimeout(function () { heat.classList.remove('pre-anim'); }, 200); });
   }
 
+  // ── Morse ───────────────────────────────────────────────────────────
   function morse(el, word) {
     var CODE = { A: '.-', G: '--.', O: '---', T: '-' }, U = 180, steps = [];
     word.split('').forEach(function (ch, i) {
@@ -667,6 +686,7 @@ var Site = (function () {
   var mottoCell = $('.motto .cell');
   if (mottoCell && !Site.reduce) morse(mottoCell, 'GOAT');
 
+  // ── Start ───────────────────────────────────────────────────────────
   renderPlayer();
   renderList();
   renderDetail(false);

@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  // ── Setup ───────────────────────────────────────────────────────────
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var en = root.getAttribute('lang') === 'en';
@@ -8,8 +9,7 @@
   var orb = document.getElementById('orb'), wipe = document.getElementById('wipe');
   document.getElementById('title').textContent = en ? 'Get in touch' : 'Rimaniamo in contatto';
 
-  // Version switch at the bottom: which site the hold powers on (minimal by default).
-  // Touch and pen drag the knob; a mouse clicks a side; the keyboard uses the buttons or the arrows.
+  // ── Version switch ──────────────────────────────────────────────────
   var mode = document.getElementById('mode'), knob = mode.querySelector('.knob');
   var opts = Array.prototype.slice.call(mode.querySelectorAll('[data-v]'));
   var choice = 'min', lastType = 'mouse', drag = null;
@@ -45,7 +45,6 @@
     var d = drag; drag = null;
     mode.classList.remove('drag');
     if (d.moved < 6) {
-      // A tap: nudge the knob toward the other side to show that it slides.
       knob.style.transform = 'translateX(' + (d.base ? d.base - 10 : 10) + 'px)';
       setTimeout(function () { knob.style.transform = ''; }, 170);
       return;
@@ -71,6 +70,7 @@
     }
   });
 
+  // ── Colours ─────────────────────────────────────────────────────────
   function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
   function rgb(str) {
     str = (str || '').trim();
@@ -90,6 +90,7 @@
   var INK = rgb(css('--ink')), ACC = rgb(css('--accent')), HOT = rgb(css('--hot'));
   var FONT = css('--font-dot') || 'monospace';
 
+  // ── Background grid ─────────────────────────────────────────────────
   var bg = document.getElementById('bg'), bx = bg.getContext('2d');
   var fx = document.getElementById('fx'), c = fx.getContext('2d');
   var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, S = 0, R = 0, ringR = 0, textR = 0, fs = 12, k = 1;
@@ -131,6 +132,8 @@
   }
 
   var N = 24, EDGES = 28, GROW = 450, FADE = 550, MIN_ARC = 0.35, MAX_ARC = 1.7;
+
+  // ── Sphere graph ────────────────────────────────────────────────────
   var nodes = [], edges = [], nextSpawn = 0, ang = 0, tilt = 0.42;
   (function () {
     var off = 2 / N, inc = Math.PI * (3 - Math.sqrt(5));
@@ -166,6 +169,8 @@
   var booting = false, bootT = 0, BOOT_END = 2300, order = [], revealIdx = 0, flashes = [];
   var dist = null, waves = [], nextWave = 0, ptr = null;
   var sCur = null, sAge = null, sLast = 0;
+
+  // ── Boot ────────────────────────────────────────────────────────────
   function cl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function back(x) { var s1 = 1.9; x -= 1; return 1 + (s1 + 1) * x * x * x + s1 * x * x; }
   function waveR(e) { return e < 480 ? 0 : ease((e - 480) / 1100) * (Math.hypot(W, H) / 2 + 30); }
@@ -194,6 +199,7 @@
     if (state === 'boot') state = 'idle';
   }
 
+  // ── Size ────────────────────────────────────────────────────────────
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -228,6 +234,7 @@
     return { x: cx + Math.cos(aa) * dd, y: cy + Math.sin(aa) * dd, v: 0, s: CELL * 0.6, from: INK, a: 0.4, age: 0 };
   }
 
+  // ── Hold and burst ──────────────────────────────────────────────────
   function step(t, dt) {
     if (booting) bootStep(t);
     if (state === 'holding') {
@@ -339,6 +346,7 @@
     setTimeout(function () { window.location.href = choice === 'min' ? '/minimal/' : '/'; }, reduce ? 0 : 60);
   }
 
+  // ── Render ──────────────────────────────────────────────────────────
   function project(x0, y0, z0) {
     var ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), st = Math.sin(tilt);
     var x = x0 * ca + z0 * sa, z = -x0 * sa + z0 * ca;
@@ -470,6 +478,7 @@
   }
 
 
+  // ── Loop ────────────────────────────────────────────────────────────
   function frame(t) {
     var dt = last ? Math.min(50, t - last) : 0;
     last = t;
@@ -478,6 +487,7 @@
     requestAnimationFrame(frame);
   }
 
+  // ── Input ───────────────────────────────────────────────────────────
   function press() {
     if (state !== 'idle' && state !== 'rewinding') return false;
     state = 'holding';
@@ -501,6 +511,8 @@
 
   window.addEventListener('pointermove', function (e) { ptr = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });
   document.addEventListener('pointerleave', function () { ptr = null; });
+
+  // ── Page restore ────────────────────────────────────────────────────
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
     wipe.style.opacity = '0'; fx.style.opacity = ''; mode.classList.remove('gone');

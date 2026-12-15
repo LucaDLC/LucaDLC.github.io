@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  // ── Setup ───────────────────────────────────────────────────────────
   var host = document.querySelector('.dotfield');
   if (!host) return;
 
@@ -26,6 +27,8 @@
   var geo = null, zone = null, dist = null;
   var hits = [], hitAcc = new Float32Array(12), hitX = new Float32Array(12), hitY = new Float32Array(12);
   var lastHit = 0, sinceAim = 0, wave = null, flash = null, specialTimer = 0;
+
+  // ── Patterns ────────────────────────────────────────────────────────
   var GLIDERS = [
     [ 1,  1, ["010","001","111"]], [-1,  1, ["010","100","111"]],
     [ 1, -1, ["111","001","010"]], [-1, -1, ["111","100","010"]]
@@ -40,6 +43,7 @@
     ["01110","10001","10001","01110"]
   ];
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   function reduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function I(c, r) { return ((r % rows) + rows) % rows * cols + (((c % cols) + cols) % cols); }
 
@@ -52,6 +56,7 @@
   }
   readColors();
 
+  // ── Size ────────────────────────────────────────────────────────────
   function resize() {
     var r = host.getBoundingClientRect();
     W = Math.floor(r.width); H = Math.floor(r.height);
@@ -95,6 +100,7 @@
     return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
   }
 
+  // ── Board ───────────────────────────────────────────────────────────
   function clear() {
     cur = new Uint8Array(cols * rows);
     prev = new Uint8Array(cols * rows);
@@ -131,6 +137,8 @@
       }
     }
   }
+
+  // ── Impacts and waves ───────────────────────────────────────────────
   function detectImpacts(now) {
     hits = hits.filter(function (h) { return now - h.t0 < RING_LIFE; });
     for (var w = 0; w < 12; w++) {
@@ -175,6 +183,7 @@
     put(pat, (Math.random() * (cols - pat[0].length)) | 0, (Math.random() * (rows - pat.length)) | 0);
   }
 
+  // ── Life step ───────────────────────────────────────────────────────
   function step() {
     var nxt = new Uint8Array(cols * rows);
     for (var r = 0; r < rows; r++) {
@@ -205,6 +214,8 @@
   function population() { var p = 0; for (var i = 0; i < cur.length; i++) p += cur[i]; return p; }
 
   var powered = true, bootT = 0, BOOT = 1400, reveal = null, charge = 0;
+
+  // ── Power events ────────────────────────────────────────────────────
   window.addEventListener('ldc:charge', function (e) { charge = e.detail || 0; });
   window.addEventListener('ldc:poweroff', function () {
     if (cap && interactive) setInteractive(false);
@@ -223,6 +234,7 @@
     if (!running()) { reveal = null; render(1); }
   });
 
+  // ── Render ──────────────────────────────────────────────────────────
   function render(t) {
     var s = CELL - GAP, ease = 1 - Math.pow(1 - t, 3);
     ctx.clearRect(0, 0, W, H);
@@ -267,6 +279,7 @@
     drawRing(performance.now());
   }
 
+  // ── Ring ────────────────────────────────────────────────────────────
   function ringColour(a) {
     if (a < 0.4) return mix(col.panel, col.accent, a / 0.4);
     if (a < 0.9) return mix(col.accent, col.hot, (a - 0.4) / 0.5);
@@ -309,6 +322,7 @@
     ctx.restore();
   }
 
+  // ── Special events ──────────────────────────────────────────────────
   function special() {
     if (!geo || !running()) return false;
     var now = performance.now();
@@ -325,6 +339,7 @@
   }
   window.addEventListener('ldc:ringspecial', special);
 
+  // ── Loop ────────────────────────────────────────────────────────────
   function tick(now) {
     raf = 0;
     if (!running()) { last = 0; return; }
@@ -348,6 +363,7 @@
   });
   function wake() { if (running() && !raf) { last = 0; raf = requestAnimationFrame(tick); } }
 
+  // ── Drawing ─────────────────────────────────────────────────────────
   function cellAt(e) {
     var r = canvas.getBoundingClientRect();
     var c = Math.floor((e.clientX - r.left - ox) / CELL), rr = Math.floor((e.clientY - r.top - oy) / CELL);
@@ -360,6 +376,7 @@
   }
   function endDraw() { if (drawing) { drawing = null; acc = 0; } }
 
+  // ── Edit mode ───────────────────────────────────────────────────────
   var cap = document.querySelector('.life-cap'), interactive = false;
   function setInteractive(on) {
     interactive = on;
@@ -398,6 +415,7 @@
     canvas.addEventListener('pointerleave', function () { hover = -1; if (!running()) render(1); });
   }
 
+  // ── Start ───────────────────────────────────────────────────────────
   function start() {
     readColors();
     if (!resize()) return;

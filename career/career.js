@@ -1,3 +1,4 @@
+// ── Site (shared) ───────────────────────────────────────────────────
 var Site = (function () {
   'use strict';
 
@@ -7,6 +8,7 @@ var Site = (function () {
   try { if (localStorage.getItem('ldc-lang') === 'en') lang = 'en'; } catch (e) {}
   var hooks = [];
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   function L(v) {
     if (v && typeof v === 'object' && 'it' in v) return v[lang] != null ? v[lang] : v.it;
     return v;
@@ -19,6 +21,7 @@ var Site = (function () {
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
+  // ── Language ────────────────────────────────────────────────────────
   var statics = $$('[data-en]').map(function (n) { return { n: n, it: n.innerHTML, en: n.getAttribute('data-en') }; });
   var langBtns = $$('[data-set-lang]');
   var langBit = $('#langBit');
@@ -39,6 +42,8 @@ var Site = (function () {
     paintLang();
     hooks.forEach(function (fn) { fn(l); });
   }
+
+  // ── Nav fit ─────────────────────────────────────────────────────────
   var navBar = document.querySelector('.topbar');
   function fitNav() {
     if (!navBar || !navBar.querySelector('.subnav')) return;
@@ -65,6 +70,7 @@ var Site = (function () {
   if (langBit) langBit.addEventListener('click', function () { setLang(lang === 'en' ? 'it' : 'en'); });
   paintLang();
 
+  // ── Theme ───────────────────────────────────────────────────────────
   var themeMeta = $('meta[name="theme-color"]');
   function paintThemeMeta() {
     if (themeMeta) themeMeta.setAttribute('content', root.getAttribute('data-theme') === 'light' ? '#f2efe9' : '#131211');
@@ -81,6 +87,7 @@ var Site = (function () {
     window.dispatchEvent(new Event('page:theme'));
   });
 
+  // ── Reveal on scroll ────────────────────────────────────────────────
   var io = null;
   function reveal(scope) {
     var items = $$('.rv', scope).filter(function (el) { return !el.classList.contains('pre'); });
@@ -101,6 +108,7 @@ var Site = (function () {
     o.observe(el);
   }
 
+  // ── Current section ─────────────────────────────────────────────────
   var secs = $$('.sec'), ticking = false;
   function markSecs() {
     ticking = false;
@@ -116,6 +124,7 @@ var Site = (function () {
     markSecs();
   }
 
+  // ── Tooltip ─────────────────────────────────────────────────────────
   var tipEl = document.createElement('div');
   tipEl.className = 'tip';
   tipEl.setAttribute('role', 'tooltip');
@@ -132,6 +141,7 @@ var Site = (function () {
   function hideTip() { tipEl.classList.remove('show'); }
   window.addEventListener('scroll', hideTip, { passive: true });
 
+  // ── Count-up ────────────────────────────────────────────────────────
   function countUp(el, to, opt) {
     opt = opt || {};
     var dec = opt.dec || 0, dur = opt.dur || 1200, suf = opt.suffix || '';
@@ -147,6 +157,7 @@ var Site = (function () {
     requestAnimationFrame(step);
   }
 
+  // ── Dates ───────────────────────────────────────────────────────────
   var now = new Date();
   var NOW = now.getFullYear() * 12 + now.getMonth();
   function ym(s) {
@@ -176,10 +187,12 @@ var Site = (function () {
   };
 })();
 
+// ── Career page ─────────────────────────────────────────────────────
 (function () {
   'use strict';
   var L = Site.L, esc = Site.esc, $ = Site.$, $$ = Site.$$;
 
+  // ── Data ────────────────────────────────────────────────────────────
   var DOMAINS = [
     { id: 'infra', name: { it: 'Infrastruttura & Cloud', en: 'Infrastructure & Cloud' }, c: 'var(--d-infra)' },
     { id: 'sec', name: { it: 'Cybersecurity', en: 'Cybersecurity' }, c: 'var(--d-sec)' },
@@ -238,6 +251,7 @@ var Site = (function () {
     { from: '2026-08', to: null, name: { it: 'Laurea Magistrale · IT University of Copenhagen', en: 'MSc · IT University of Copenhagen' } }
   ];
 
+  // ── State and helpers ───────────────────────────────────────────────
   var state = { sel: 'vlc2', dom: null, tool: null };
   var LO = 2019 * 12 + 6, HI = Site.NOW + 4, W = HI - LO;
 
@@ -259,6 +273,7 @@ var Site = (function () {
     return t;
   }
 
+  // ── KPIs ────────────────────────────────────────────────────────────
   function renderKpis() {
     var vals = [unionMonths() / 12, ROLES.length, ROLES.length, Object.keys(allTools()).length];
     $$('.kpi b').forEach(function (b, i) {
@@ -266,6 +281,7 @@ var Site = (function () {
     });
   }
 
+  // ── Domain chips ────────────────────────────────────────────────────
   var dchips = $('#dchips');
   function renderChips() {
     dchips.innerHTML = '<button type="button" class="chip" data-d="" aria-pressed="' + (!state.dom) + '">' + (Site.lang() === 'en' ? 'All' : 'Tutti') + '</button>' +
@@ -287,6 +303,7 @@ var Site = (function () {
     }
   }
 
+  // ── Timeline ────────────────────────────────────────────────────────
   var gantt = $('#gantt');
   function pct(m) { return (m - LO) / W * 100; }
   function renderGantt(animate) {
@@ -350,6 +367,7 @@ var Site = (function () {
     step(e.key === 'ArrowLeft' ? 1 : -1, true);
   });
 
+  // ── Role detail ─────────────────────────────────────────────────────
   var detail = $('#detail');
   function select(id) {
     state.sel = id;
@@ -385,6 +403,7 @@ var Site = (function () {
     if (b) step(+b.getAttribute('data-step'), false);
   });
 
+  // ── Months waffle ───────────────────────────────────────────────────
   var waffle = $('#waffle'), legend = $('#legend'), cells = [];
   var GROUPS = [{ id: 'edu', name: { it: 'Formazione', en: 'Education' }, c: 'var(--ink)' }].concat(DOMAINS);
   function groupById(id) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === id) return GROUPS[i]; }
@@ -433,6 +452,7 @@ var Site = (function () {
   });
   waffle.addEventListener('mouseleave', Site.hideTip);
 
+  // ── Tools ───────────────────────────────────────────────────────────
   var toolsEl = $('#tools'), toolsShown = false;
   function renderTools() {
     var t = allTools();
@@ -460,6 +480,7 @@ var Site = (function () {
   toolsEl.addEventListener('mouseleave', function () { toolHover(null); });
   toolsEl.addEventListener('focusout', function () { toolHover(null); });
 
+  // ── Start ───────────────────────────────────────────────────────────
   renderKpis();
   renderChips();
   renderGantt(false);

@@ -1,12 +1,14 @@
 (function () {
   'use strict';
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
+  // ── Theme ───────────────────────────────────────────────────────────
   var meta = document.querySelector('meta[name="theme-color"]');
   function paintMeta() { if (meta) meta.setAttribute('content', css('--paper')); }
   paintMeta();
@@ -20,6 +22,7 @@
     field.paint();
   });
 
+  // ── Side field ──────────────────────────────────────────────────────
   var field = (function () {
     var wrap = document.querySelector('.wrap');
     var cv = document.createElement('canvas');
@@ -84,6 +87,7 @@
     return { paint: paint };
   })();
 
+  // ── Reveal on scroll ────────────────────────────────────────────────
   if (!reduce && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -95,8 +99,7 @@
     all('.rv').forEach(function (el) { el.classList.add('pre'); io.observe(el); });
   }
 
-  // Low-power start, after the hold on /intro/: the status bar wakes first, then each block
-  // flickers on one at a time, slowly, and the side squares come last.
+  // ── Low-power boot ──────────────────────────────────────────────────
   if (root.classList.contains('boot')) {
     var bootList = all('.status').concat(all('.id > *, .sheet > section, .pair > section, .foot > *'), all('.field'));
     bootList.forEach(function (el) { el.classList.add('off'); });
@@ -111,6 +114,7 @@
     });
   }
 
+  // ── Life strip ──────────────────────────────────────────────────────
   var strip = (function () {
     var cv = document.getElementById('strip');
     if (!cv) return { paint: function () {}, cells: function () { return null; } };
@@ -198,6 +202,8 @@
   })();
 
   var busy = false;
+
+  // ── Power up ────────────────────────────────────────────────────────
   function powerUp(e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     try { sessionStorage.setItem('ldc-boot', '1'); } catch (err) {}
@@ -225,6 +231,7 @@
   }
   all('#powerUp, .to-full').forEach(function (a) { a.addEventListener('click', powerUp); });
 
+  // ── One open row per list ───────────────────────────────────────────
   all('details[name]').forEach(function (d) {
     d.addEventListener('toggle', function () {
       if (!d.open) return;
@@ -232,6 +239,7 @@
     });
   });
 
+  // ── Surge ───────────────────────────────────────────────────────────
   function surge(done) {
     var info = strip.cells();
     strip.stop();
@@ -291,6 +299,7 @@
     requestAnimationFrame(frame);
   }
 
+  // ── Page restore ────────────────────────────────────────────────────
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
     busy = false;

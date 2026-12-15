@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
 <style>
+/* ── Tokens ────────────────────────────────────────────────────────── */
 :root{
   --paper:#e8e5de; --panel:#dedad2; --line:rgba(43,41,38,.14); --ink:#2b2926; --ink-2:#55514b; --muted:#66625b;
   --accent:#151412; --surge:#b84a22; --cell:rgba(43,41,38,.08);
@@ -37,6 +38,8 @@
   --accent:#ffffff; --surge:#d9582f; --cell:rgba(214,210,202,.07);
   color-scheme:dark;
 }
+
+/* ── Base ──────────────────────────────────────────────────────────── */
 *{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;}
 body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-text); font-size:16px; line-height:1.6;
@@ -47,9 +50,11 @@ button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor
 ::selection{background:var(--accent); color:var(--paper);}
 .dot{font-family:var(--font-dot); font-variation-settings:"ROND" 0; font-weight:700;}
 
+/* ── Layout ────────────────────────────────────────────────────────── */
 .wrap{position:relative; z-index:1; max-width:640px; margin:0 auto; padding:0 var(--gutter) 72px;}
 .field{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none;}
 
+/* ── Status bar ────────────────────────────────────────────────────── */
 .status{display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--line);
   font:700 12px/1 var(--font-dot); letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
 .batt{position:relative; display:inline-flex; gap:2px; padding:2px; border:1.5px solid currentColor; flex:none;}
@@ -68,6 +73,7 @@ button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor
 .theme .sun{color:var(--accent);}
 :root[data-theme="dark"] .theme .sun, :root:not([data-theme="dark"]) .theme .moon{display:none;}
 
+/* ── Power button ──────────────────────────────────────────────────── */
 .psbtn{display:inline-flex; align-items:center; gap:14px; color:inherit; text-decoration:none; padding:6px 0; cursor:pointer;}
 .psbtn .lbl{display:inline-grid;}
 .psbtn .lbl > *{grid-area:1/1; white-space:nowrap;}
@@ -81,10 +87,12 @@ button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor
 .psbtn.charging .ps{visibility:visible;} .psbtn.charging .full-t{visibility:hidden;}
 @media (hover:none){ .psbtn .ar{display:inline;} .psbtn:hover .ps{visibility:visible;} .psbtn .full-t{display:none;} }
 
+/* ── Identity ──────────────────────────────────────────────────────── */
 .name{margin:64px 0 0; font-size:clamp(34px,8vw,54px); line-height:1; letter-spacing:-.01em;}
 .role{margin:18px 0 0; font-weight:600;}
 .bio{margin:10px 0 0; color:var(--ink-2); max-width:36em;}
 
+/* ── Life strip ────────────────────────────────────────────────────── */
 .strip{display:block; width:100%; height:70px; margin:44px 0 0;}
 .motto{display:flex; gap:12px; align-items:baseline; margin:28px 0 0; color:var(--ink-2); font-size:15px;}
 .motto p{margin:0;}
@@ -93,9 +101,11 @@ button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor
 .bit.on{background:var(--accent); outline:0;}
 .row.now .bit.on{animation:standby 2s steps(1,end) infinite;}
 
+/* ── Sections ──────────────────────────────────────────────────────── */
 h2{display:flex; align-items:center; gap:12px; margin:72px 0 14px; font:700 13px/1 var(--font-dot); letter-spacing:.1em; text-transform:uppercase; color:var(--muted);}
 h2::after{content:""; flex:1; height:1px; background:var(--line);}
 
+/* ── Rows ──────────────────────────────────────────────────────────── */
 .rows{list-style:none; margin:0; padding:0;}
 .row{border-bottom:1px solid var(--line);}
 .row > .bit, .row summary > .bit{margin-top:.6em;}
@@ -116,6 +126,7 @@ details[open] summary .bit{background:var(--accent); outline:0;}
 .more .link a:hover{text-decoration-color:var(--accent);}
 details[open] .more{animation:lowfps .5s steps(3,end) both;}
 
+/* ── Skills and details ────────────────────────────────────────────── */
 .skills, .details{margin:0; display:grid; grid-template-columns:8.6em minmax(0,1fr); gap:10px 14px; font-size:15px;}
 .skills dt, .details dt{color:var(--muted); font-size:14px;}
 .skills dd, .details dd{margin:0; color:var(--ink-2);}
@@ -126,11 +137,13 @@ details[open] .more{animation:lowfps .5s steps(3,end) both;}
 .details a{color:var(--ink); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px;}
 .details a:hover{text-decoration-color:var(--accent);}
 
+/* ── Footer ────────────────────────────────────────────────────────── */
 .foot{margin-top:72px; padding-top:18px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px 20px; align-items:baseline; color:var(--muted); font-size:14px;}
 .foot .links{display:flex; flex-wrap:wrap; gap:6px 18px; margin-left:auto;}
 .foot .links a{color:var(--ink); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px;}
 .foot .links a:hover{text-decoration-color:var(--accent);}
 
+/* ── Overrides ─────────────────────────────────────────────────────── */
 .tools{margin:2px 0 8px !important; font:700 12px/1.6 var(--font-dot); letter-spacing:.04em; color:var(--muted);}
 .psbtn{gap:8px;} .psbtn .lbl{display:none;} .psbtn .ar{display:inline; transition:transform .25s steps(3,end);}
 .psbtn:hover .ar, .psbtn:focus-visible .ar{transform:translateX(3px);}
@@ -146,11 +159,13 @@ h2{scroll-margin-top:24px;}
 .rv.pre.on{animation:lowfps .6s steps(3,end) both;}
 @keyframes lowfps{from{opacity:0;} to{opacity:1;}}
 
+/* ── Surge ─────────────────────────────────────────────────────────── */
 .surge{position:fixed; inset:0; width:100%; height:100%; z-index:40; pointer-events:none;}
 .veil{position:fixed; inset:0; z-index:41; background:var(--paper); opacity:0; pointer-events:none;}
 .off{opacity:0 !important;}
 html.boot .wrap, html.boot .field{opacity:0;}
 
+/* ── Desktop ───────────────────────────────────────────────────────── */
 @media (min-width:1000px){
   .wrap{max-width:1320px; padding:0 48px 72px;}
   .grid{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:0 clamp(56px,6vw,112px); align-items:start;}
@@ -164,6 +179,8 @@ html.boot .wrap, html.boot .field{opacity:0;}
   .id .strip{height:106px;}
   .pair .skills dt:first-child, .pair .details > div:first-child dt{margin-top:0;}
 }
+
+/* ── Responsive ────────────────────────────────────────────────────── */
 @media (max-width:999px){
   .pair > section:last-child{min-height:calc(100vh - 120px); min-height:calc(100svh - 120px);}
 }

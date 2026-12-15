@@ -1,3 +1,4 @@
+// ── Site (shared) ───────────────────────────────────────────────────
 var Site = (function () {
   'use strict';
 
@@ -7,6 +8,7 @@ var Site = (function () {
   try { if (localStorage.getItem('ldc-lang') === 'en') lang = 'en'; } catch (e) {}
   var hooks = [];
 
+  // ── Helpers ─────────────────────────────────────────────────────────
   function L(v) {
     if (v && typeof v === 'object' && 'it' in v) return v[lang] != null ? v[lang] : v.it;
     return v;
@@ -19,6 +21,7 @@ var Site = (function () {
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
+  // ── Language ────────────────────────────────────────────────────────
   var statics = $$('[data-en]').map(function (n) { return { n: n, it: n.innerHTML, en: n.getAttribute('data-en') }; });
   var langBtns = $$('[data-set-lang]');
   var langBit = $('#langBit');
@@ -39,6 +42,8 @@ var Site = (function () {
     paintLang();
     hooks.forEach(function (fn) { fn(l); });
   }
+
+  // ── Nav fit ─────────────────────────────────────────────────────────
   var navBar = document.querySelector('.topbar');
   function fitNav() {
     if (!navBar || !navBar.querySelector('.subnav')) return;
@@ -65,6 +70,7 @@ var Site = (function () {
   if (langBit) langBit.addEventListener('click', function () { setLang(lang === 'en' ? 'it' : 'en'); });
   paintLang();
 
+  // ── Theme ───────────────────────────────────────────────────────────
   var themeMeta = $('meta[name="theme-color"]');
   function paintThemeMeta() {
     if (themeMeta) themeMeta.setAttribute('content', root.getAttribute('data-theme') === 'light' ? '#f2efe9' : '#131211');
@@ -81,6 +87,7 @@ var Site = (function () {
     window.dispatchEvent(new Event('page:theme'));
   });
 
+  // ── Reveal on scroll ────────────────────────────────────────────────
   var io = null;
   function reveal(scope) {
     var items = $$('.rv', scope).filter(function (el) { return !el.classList.contains('pre'); });
@@ -101,6 +108,7 @@ var Site = (function () {
     o.observe(el);
   }
 
+  // ── Current section ─────────────────────────────────────────────────
   var secs = $$('.sec'), ticking = false;
   function markSecs() {
     ticking = false;
@@ -116,6 +124,7 @@ var Site = (function () {
     markSecs();
   }
 
+  // ── Tooltip ─────────────────────────────────────────────────────────
   var tipEl = document.createElement('div');
   tipEl.className = 'tip';
   tipEl.setAttribute('role', 'tooltip');
@@ -132,6 +141,7 @@ var Site = (function () {
   function hideTip() { tipEl.classList.remove('show'); }
   window.addEventListener('scroll', hideTip, { passive: true });
 
+  // ── Count-up ────────────────────────────────────────────────────────
   function countUp(el, to, opt) {
     opt = opt || {};
     var dec = opt.dec || 0, dur = opt.dur || 1200, suf = opt.suffix || '';
@@ -147,6 +157,7 @@ var Site = (function () {
     requestAnimationFrame(step);
   }
 
+  // ── Dates ───────────────────────────────────────────────────────────
   var now = new Date();
   var NOW = now.getFullYear() * 12 + now.getMonth();
   function ym(s) {
@@ -176,10 +187,12 @@ var Site = (function () {
   };
 })();
 
+// ── Projects page ───────────────────────────────────────────────────
 (function () {
   'use strict';
   var L = Site.L, esc = Site.esc, $ = Site.$, $$ = Site.$$;
 
+  // ── Data ────────────────────────────────────────────────────────────
   var CATS = [
     { id: 'ai', name: { it: 'AI & Data', en: 'AI & Data' } },
     { id: 'web', name: { it: 'Web & App', en: 'Web & App' } },
@@ -340,6 +353,7 @@ var Site = (function () {
     }
   ];
 
+  // ── State and helpers ───────────────────────────────────────────────
   var state = { cat: 'all', tech: null };
 
   function catName(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return L(CATS[i].name); return ''; }
@@ -352,6 +366,7 @@ var Site = (function () {
   function rng(seed) { return function () { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
+  // ── Glyphs ──────────────────────────────────────────────────────────
   var glyphs = [];
   function Glyph(cv, id) {
     var g = { cv: cv, id: id, heat: [], cols: 0, rows: 0, raf: 0, hot: false };
@@ -403,6 +418,7 @@ var Site = (function () {
     return g;
   }
 
+  // ── KPIs ────────────────────────────────────────────────────────────
   function renderKpis() {
     var techs = {}, first = Infinity;
     PROJECTS.forEach(function (p) { p.stack.forEach(function (t) { techs[t] = 1; }); first = Math.min(first, Site.ym(p.from)); });
@@ -413,6 +429,7 @@ var Site = (function () {
     });
   }
 
+  // ── Timeline ────────────────────────────────────────────────────────
   var timeline = $('#ptl');
   function renderTimeline(animate) {
     var lo = 2019 * 12, hi = Site.NOW + 3, W = hi - lo;
@@ -472,6 +489,7 @@ var Site = (function () {
 
   function byId(id) { for (var i = 0; i < PROJECTS.length; i++) if (PROJECTS[i].id === id) return PROJECTS[i]; }
 
+  // ── Filters ─────────────────────────────────────────────────────────
   var chipsEl = $('#cats');
   function renderChips() {
     var all = [{ id: 'all', name: { it: 'Tutti', en: 'All' } }].concat(CATS);
@@ -490,6 +508,7 @@ var Site = (function () {
   var pill = $('#stackPill');
   pill.addEventListener('click', function () { state.tech = null; update(); });
 
+  // ── Cards ───────────────────────────────────────────────────────────
   var grid = $('#pgrid');
   function renderCards() {
     glyphs.forEach(function (g) { if (g.raf) cancelAnimationFrame(g.raf); });
@@ -530,6 +549,7 @@ var Site = (function () {
     pill.setAttribute('aria-label', state.tech ? (Site.lang() === 'en' ? 'Remove stack filter ' : 'Rimuovi filtro stack ') + state.tech : '');
   }
 
+  // ── Stack bars ──────────────────────────────────────────────────────
   var barsEl = $('#stackBars'), barsShown = false;
   function renderBars() {
     var counts = {};
@@ -559,6 +579,7 @@ var Site = (function () {
     if (state.tech) $('#all').scrollIntoView({ behavior: Site.reduce ? 'auto' : 'smooth', block: 'start' });
   });
 
+  // ── Detail dialog ───────────────────────────────────────────────────
   var dlg = $('#pd'), dlgBody = $('#pdBody'), dlgGlyph = null;
   function openDetail(id) {
     var p = byId(id);
@@ -580,6 +601,7 @@ var Site = (function () {
 
   function update() { renderChips(); applyFilter(); renderBars(); }
 
+  // ── Start ───────────────────────────────────────────────────────────
   renderKpis();
   renderChips();
   renderCards();
