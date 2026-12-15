@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="dashboard.css?v=7" />
+<link rel="stylesheet" href="dashboard.css?v=8" />
 </head>
 <body>
 <div class="wrap">
@@ -86,9 +86,9 @@
       </div>
     </div>
     <div class="t s2 rv">
-      <p class="lab"><span data-en="Bases">Basi</span></p>
+      <p class="lab"><span data-en="Bases">Basi</span><span class="map-sw" id="mapSw" role="group" aria-label="Scala della mappa"><button type="button" data-z="0" aria-pressed="true" data-en="Europe">Europa</button><button type="button" data-z="1" aria-pressed="false" data-en="Italy">Italia</button></span></p>
       <canvas class="map" id="map" role="img" aria-label="Asti — Copenaghen"></canvas>
-      <div class="km"><span>Asti → <span data-en="Copenhagen">Copenaghen</span></span><b id="km" class="num"></b></div>
+      <div class="km"><span id="kmL">Asti → Copenaghen</span><b id="km" class="num"></b></div>
     </div>
     <div class="t rv">
       <p class="lab"><span data-en="Licences (EU)">Patenti (UE)</span></p>
@@ -125,6 +125,6 @@
   </footer>
 </div>
 
-<script src="dashboard.js?v=6"></script>
+<script src="dashboard.js?v=9"></script>
 </body>
 </html>

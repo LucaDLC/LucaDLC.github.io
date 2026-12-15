@@ -228,6 +228,16 @@ var Site = (function () {
     { n: 'Asti', lat: 44.900, lon: 8.207 },
     { n: { it: 'Copenaghen', en: 'Copenhagen' }, lat: 55.676, lon: 12.568 }
   ];
+  // Secondary bases, shown in the Italy view of the map. lab = label offset from the point [dx, dy, align];
+  // major = a larger square (the main cities).
+  var SECONDARY = [
+    { n: { it: 'Torino', en: 'Turin' }, lat: 45.070, lon: 7.686, lab: [-9, 4, 'right'], major: true },
+    { n: { it: 'Milano', en: 'Milan' }, lat: 45.464, lon: 9.190, lab: [9, 4, 'left'], major: true },
+    { n: 'Cuneo', lat: 44.384, lon: 7.543, lab: [-8, 4, 'right'] },
+    { n: 'Limone Piemonte', short: 'Limone P.', lat: 44.201, lon: 7.576, lab: [8, 12, 'left'] },
+    { n: 'Sondrio', lat: 46.170, lon: 9.871, lab: [8, 11, 'left'] },
+    { n: 'Chiesa in Valmalenco', short: 'Chiesa in V.', lat: 46.266, lon: 9.850, lab: [8, -4, 'left'] }
+  ];
 
   function rm(r) { return Site.months(r.from, r.to); }
   function unionMonths() {
@@ -394,52 +404,134 @@ var Site = (function () {
     var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 2 * R * Math.asin(Math.sqrt(h));
   }
+  // Europe / Italy switch: 0 = Europe (Asti → Copenhagen), 1 = zoomed on Italy with the secondary bases.
+  var mapZ = { cur: 0, from: 0, to: 0, t0: 0 };
+  $$('#mapSw [data-z]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var to = +b.getAttribute('data-z');
+      if (to === mapZ.to) return;
+      mapZ.from = mapZ.cur; mapZ.to = to; mapZ.t0 = performance.now();
+      $$('#mapSw [data-z]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      mapKm();
+      if (Site.reduce) drawMap();
+    });
+  });
+  function mapKm() {
+    var en = Site.lang() === 'en', loc = en ? 'en-GB' : 'it-IT';
+    if (mapZ.to) {
+      var far = Math.round(Math.max.apply(null, SECONDARY.map(function (s) { return haversine(CITIES[0], s); })));
+      $('#kmL').textContent = en ? 'Asti + ' + SECONDARY.length + ' secondary bases' : 'Asti + ' + SECONDARY.length + ' basi secondarie';
+      $('#km').textContent = (en ? 'up to ' : 'fino a ') + far.toLocaleString(loc) + ' km';
+    } else {
+      $('#kmL').textContent = 'Asti → ' + L(CITIES[1].n);
+      $('#km').textContent = Math.round(haversine(CITIES[0], CITIES[1])).toLocaleString(loc) + ' km';
+    }
+  }
+
   function drawMap() {
     cancelAnimationFrame(mapRaf);
     var dpr = Math.min(2, window.devicePixelRatio || 1), w = map.clientWidth, h = map.clientHeight;
     if (!w) return;
     map.width = w * dpr; map.height = h * dpr;
-    var c = map.getContext('2d'), cs = 7;
-    var lat0 = 42.5, lat1 = 58, lon0 = 3, lon1 = 18;
-    function P(city) { return { x: (city.lon - lon0) / (lon1 - lon0) * w, y: (1 - (city.lat - lat0) / (lat1 - lat0)) * h }; }
-    var A = P(CITIES[0]), B = P(CITIES[1]);
-    var mx = (A.x + B.x) / 2 + 40, my = (A.y + B.y) / 2;
-    var path = [];
-    for (var i = 0; i <= 40; i++) {
-      var t = i / 40;
-      path.push({ x: (1 - t) * (1 - t) * A.x + 2 * (1 - t) * t * mx + t * t * B.x, y: (1 - t) * (1 - t) * A.y + 2 * (1 - t) * t * my + t * t * B.y });
+    var c = map.getContext('2d'), cs = 7, narrow = w < 420, GAP = 3;
+    var EU = { lat0: 42.5, lat1: 58, lon0: 3, lon1: 18 }, IT = { lat0: 43.72, lat1: 46.82, lon0: 6.9, lon1: 10.75 };
+    var ink = cssv('--ink'), acc = cssv('--accent'), tone = cssv('--tone-2'), ink2 = cssv('--ink-2');
+    var en = Site.lang() === 'en', km = Math.round(haversine(CITIES[0], CITIES[1])).toLocaleString(en ? 'en-GB' : 'it-IT') + ' km';
+    map.setAttribute('aria-label', 'Asti — ' + L(CITIES[1].n) + '; ' + (en ? 'secondary bases' : 'basi secondarie') + ': ' + SECONDARY.map(function (s) { return L(s.n); }).join(', '));
+    $('#mapSw').setAttribute('aria-label', en ? 'Map scale' : 'Scala della mappa');
+    mapKm();
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function base(p, ts, k, size, label, al) {
+      al = al == null ? 1 : al;
+      var pulse = Site.reduce ? 0 : (Math.sin(ts / 300 + k * 2) + 1) / 2, s2 = size / 2;
+      c.globalAlpha = al; c.fillStyle = acc;
+      c.fillRect(p.x - s2, p.y - s2, size, size);
+      c.strokeStyle = acc; c.globalAlpha = (0.5 - pulse * 0.4) * al;
+      c.strokeRect(p.x - s2 - 4 - pulse * 4, p.y - s2 - 4 - pulse * 4, size + 8 + pulse * 8, size + 8 + pulse * 8);
+      c.globalAlpha = al;
+      c.fillStyle = ink;
+      c.font = '600 12px "Schibsted Grotesk", sans-serif';
+      c.fillText(label, p.x + s2 + 9, p.y + 4);
+      c.globalAlpha = 1;
     }
-    var ink = cssv('--ink'), acc = cssv('--accent'), tone = cssv('--tone-2');
     var t0 = 0;
     function frame(ts) {
       if (!t0) t0 = ts;
-      var ph = Site.reduce ? 1 : ((ts - t0) / 2600) % 1;
+      if (mapZ.cur !== mapZ.to) {
+        var u = Site.reduce ? 1 : Math.min(1, (ts - mapZ.t0) / 700);
+        u = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        mapZ.cur = u >= 1 ? mapZ.to : lerp(mapZ.from, mapZ.to, u);
+      }
+      var z = mapZ.cur, ph = Site.reduce ? 1 : ((ts - t0) / 2600) % 1;
+      var bb = { lat0: lerp(EU.lat0, IT.lat0, z), lat1: lerp(EU.lat1, IT.lat1, z), lon0: lerp(EU.lon0, IT.lon0, z), lon1: lerp(EU.lon1, IT.lon1, z) };
+      function P(p) { return { x: (p.lon - bb.lon0) / (bb.lon1 - bb.lon0) * w, y: (1 - (p.lat - bb.lat0) / (bb.lat1 - bb.lat0)) * h }; }
+      var A = P(CITIES[0]), B = P(CITIES[1]);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, h);
       c.fillStyle = tone;
       for (var y = 0; y < h; y += cs) for (var x = 0; x < w; x += cs) c.fillRect(x, y, 2, 2);
-      path.forEach(function (p, i) {
-        var t = i / 40, on = Math.abs(t - ph) < 0.08;
-        c.fillStyle = on ? acc : ink;
-        c.globalAlpha = on ? 1 : 0.35;
-        c.fillRect(Math.round(p.x / cs) * cs - 1, Math.round(p.y / cs) * cs - 1, 4, 4);
-      });
-      c.globalAlpha = 1;
-      [A, B].forEach(function (p, i) {
-        var pulse = Site.reduce ? 0 : (Math.sin(ts / 300 + i * 2) + 1) / 2;
-        c.fillStyle = acc;
-        c.fillRect(p.x - 5, p.y - 5, 10, 10);
-        c.strokeStyle = acc; c.globalAlpha = 0.5 - pulse * 0.4;
-        c.strokeRect(p.x - 9 - pulse * 4, p.y - 9 - pulse * 4, 18 + pulse * 8, 18 + pulse * 8);
+      // Route to Copenhagen: full in Europe, fading out while zooming in.
+      var ra = Math.max(0, 1 - z * 1.6);
+      if (ra > 0) {
+        var mx = (A.x + B.x) / 2 + 40, my = (A.y + B.y) / 2;
+        for (var i = 0; i <= 40; i++) {
+          var t = i / 40, on = Math.abs(t - ph) < 0.08;
+          var px = (1 - t) * (1 - t) * A.x + 2 * (1 - t) * t * mx + t * t * B.x, py = (1 - t) * (1 - t) * A.y + 2 * (1 - t) * t * my + t * t * B.y;
+          c.fillStyle = on ? acc : ink;
+          c.globalAlpha = (on ? 1 : 0.35) * ra;
+          c.fillRect(Math.round(px / cs) * cs - 1, Math.round(py / cs) * cs - 1, 4, 4);
+        }
         c.globalAlpha = 1;
-        c.fillStyle = ink;
-        c.font = '600 12px "Schibsted Grotesk", sans-serif';
-        c.fillText(L(CITIES[i].n), p.x + 14, p.y + 4);
-      });
-      if (!Site.reduce) mapRaf = requestAnimationFrame(frame);
+      }
+      // Secondary bases: only in the Italy view. Sizes: main cities 8, the others 6 (Asti, 10, stays the largest).
+      // Towns closer than their squares allow get nudged apart so every square keeps a GAP: the later town in the
+      // list moves away from the earlier one (Chiesa above Sondrio, Limone below Cuneo), the earlier stays put.
+      var sa = Math.max(0, Math.min(1, (z - 0.35) / 0.3));
+      if (sa > 0) {
+        var sec = SECONDARY.map(function (s) { var q = P(s); q.s = s.major ? 8 : 6; return q; });
+        for (var pass = 0; pass < 4; pass++) {
+          for (var b2 = 1; b2 < sec.length; b2++) for (var a2 = 0; a2 < b2; a2++) {
+            var qa = sec[a2], qb = sec[b2], need = (qa.s + qb.s) / 2 + GAP, dx = qb.x - qa.x, dy = qb.y - qa.y;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) >= need) continue;
+            if (Math.abs(dy) >= Math.abs(dx)) qb.y = qa.y + (dy < 0 ? -need : need);
+            else qb.x = qa.x + (dx < 0 ? -need : need);
+          }
+        }
+        sec.forEach(function (q, k) {
+          var n = Math.max(3, Math.round(Math.hypot(q.x - A.x, q.y - A.y) / 6));
+          for (var j = 1; j < n; j++) {
+            var v = j / n, on = !Site.reduce && Math.abs(((ph + k * 0.17) % 1) - v) < 0.12;
+            c.fillStyle = on ? acc : ink; c.globalAlpha = (on ? 0.9 : 0.3) * sa;
+            c.fillRect(A.x + (q.x - A.x) * v - 1, A.y + (q.y - A.y) * v - 1, 2, 2);
+          }
+        });
+        var la = Math.max(0, (z - 0.6) / 0.4);
+        c.font = '500 11px "Schibsted Grotesk", sans-serif';
+        sec.forEach(function (q, k) {
+          var s = SECONDARY[k];
+          c.globalAlpha = 0.85 * sa; c.strokeStyle = ink; c.lineWidth = 1.2;
+          c.strokeRect(Math.round(q.x - q.s / 2) + 0.5, Math.round(q.y - q.s / 2) + 0.5, q.s - 1, q.s - 1);
+          c.lineWidth = 1;
+          if (la > 0) {
+            c.globalAlpha = la; c.fillStyle = ink2; c.textAlign = s.lab[2];
+            c.fillText(narrow && s.short ? L(s.short) : L(s.n), q.x + s.lab[0], q.y + s.lab[1]);
+          }
+        });
+        c.textAlign = 'left'; c.globalAlpha = 1;
+      }
+      base(A, ts, 0, 10, 'Asti');
+      if (z < 0.4) base(B, ts, 1, 10, L(CITIES[1].n), 1 - z / 0.4);
+      if (z > 0.6) {
+        // Copenhagen is far off the top edge in the Italy view: a small arrow keeps it in mind.
+        c.globalAlpha = (z - 0.6) / 0.4; c.fillStyle = acc;
+        c.beginPath(); c.moveTo(10, 6); c.lineTo(4, 14); c.lineTo(16, 14); c.closePath(); c.fill();
+        c.fillStyle = ink; c.font = '600 11px "Schibsted Grotesk", sans-serif';
+        c.fillText(L(CITIES[1].n) + ' · ' + km, 22, 15);
+        c.globalAlpha = 1;
+      }
+      if (!Site.reduce || mapZ.cur !== mapZ.to) mapRaf = requestAnimationFrame(frame);
     }
     mapRaf = requestAnimationFrame(frame);
-    $('#km').textContent = Math.round(haversine(CITIES[0], CITIES[1])).toLocaleString(Site.lang() === 'en' ? 'en-GB' : 'it-IT') + ' km';
   }
 
   function morse(el, word) {
